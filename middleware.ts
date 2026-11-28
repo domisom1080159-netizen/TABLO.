@@ -26,7 +26,8 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const { data: { claims }, error } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
   const path = request.nextUrl.pathname;
   const requiresMember = path === '/my' || path.startsWith('/my/')
     || path === '/upload' || path.startsWith('/upload/')
