@@ -28,3 +28,8 @@
 - 已將 Supabase 公告資料庫新增 v1.12.0-test.1 公告。
 - CI 新增 production build 後的公開路由 smoke test。
 - 待本次 CI 與 Vercel preview 完成後更新建置結果。
+
+
+## OAuth 設定說明
+- 新增站長專用 Google OAuth 設定文件 `docs/GOOGLE-OAUTH-SETUP.md`，列出 Google Cloud、Supabase Provider 與 Redirect URL 的設定步驟。
+- 使用說明頁新增 Google 登入常見問題。
