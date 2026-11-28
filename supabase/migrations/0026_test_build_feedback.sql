@@ -2,11 +2,11 @@
 -- Mark every existing release note as a test build and add a private feedback inbox.
 update public.announcements
 set version = case
-  when version ~ '-test\\.[0-9]+$' then version
+  when version ~ '-test[.][0-9]+$' then version
   else version || '-test.1'
 end,
 updated_at = now()
-where version !~ '-test\\.[0-9]+$';
+where version !~ '-test[.][0-9]+$';
 
 create table if not exists public.feedback_messages (
   id uuid primary key default gen_random_uuid(),
