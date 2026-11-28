@@ -22,7 +22,7 @@ export default function AccountRequests({userId,initial}:{userId:string;initial:
   const statusLabel=(status:string)=>({pending:'待處理',processing:'處理中',completed:'已完成',rejected:'未受理'}[status]||status);
   return <div className="panel" style={{marginTop:12}}>
     <span className="tag">DATA RIGHTS</span><h3 style={{fontSize:18}}>資料匯出／帳號刪除申請</h3>
-    <p className="muted" style={{fontSize:12,lineHeight:1.8}}>你可以直接下載自己的資料副本，也可以提出帳號刪除申請。刪除申請會由管理員人工確認，不會在送出後立即刪除帳號。</p>
+    <p className="muted" style={{fontSize:12,lineHeight:1.8}}>你可以直接下載自己的 JSON 資料副本（含帳號、作品資料、文字譜版本、收藏及檢舉紀錄；不含 PDF／圖片原始檔），也可以提出帳號刪除申請。刪除申請會由管理員人工確認，不會在送出後立即刪除帳號。</p>
     <a className="btn secondary" href="/api/account/export" style={{display:"inline-flex",marginBottom:14}}>下載我的資料副本（JSON）</a>
     <form onSubmit={submit}>
       <label htmlFor="request-type">申請類型</label><select id="request-type" value={type} onChange={e=>setType(e.target.value as 'export'|'delete')}><option value="export">個人資料匯出</option><option value="delete">帳號刪除</option></select>
