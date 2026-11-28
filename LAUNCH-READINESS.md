@@ -69,3 +69,7 @@
 - [x] Google Provider 實際 API 探測確認仍未啟用（400 provider is not enabled）；需站長設定。
 - [x] 忘記密碼與重設密碼流程補上例外處理；CI 新增重設頁 smoke test。
 - [ ] 站長帳號真實密碼登入、寄信驗證、密碼重設與工作階段持續性瀏覽器驗收。
+
+- [x] v1.12.0-test.2 GitHub Actions run #560：npm audit、TypeScript、production build、公開／受保護路由 smoke tests 全數通過。
+- [x] v1.12.0-test.2 Vercel Preview 已 READY（commit `410bf01`），穩定測試網址：https://tablo-git-fix-nextjs-app-router-structure-iyoyo1126-1748.vercel.app
+- [ ] 仍需站長實際登入、重設密碼郵件及 Google OAuth 端到端驗收。
