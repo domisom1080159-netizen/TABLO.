@@ -7,6 +7,15 @@ type CookieWrite = { name: string; value: string; options?: Parameters<Awaited<R
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   const path = request.nextUrl.pathname;
+
+  // Supabase may fall back to its configured Site URL when a preview callback URL
+  // is not allow-listed. If that fallback lands on the site root with a PKCE code,
+  // route it through the server callback so the code is exchanged and cookies are set.
+  if (path === '/' && request.nextUrl.searchParams.has('code')) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = '/auth/callback';
+    return NextResponse.rewrite(callbackUrl);
+  }
   const requiresMember = path === '/my' || path.startsWith('/my/')
     || path === '/upload' || path.startsWith('/upload/')
     || path === '/report' || path.startsWith('/report/')
