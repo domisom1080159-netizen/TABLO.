@@ -58,11 +58,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </label>
         </div>
       </header>
+      <div role="status" className="test-build-banner" style={{textAlign:"center",padding:"7px 12px",fontSize:11,letterSpacing:".12em",background:"var(--panel)",borderBottom:"1px solid var(--line)"}}>TEST BUILD · v1.12.0-test.1 · 功能驗證中，尚非正式版</div>
       <main className="wrap site-main">{children}</main>
       <footer className="site-footer wrap">
         <div className="footer-brand">TABLO<span>.</span></div>
         <div>Made for people who love music.</div>
         <div>分享前請確認樂譜授權狀態。</div>
+        <nav aria-label="法律與說明" style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:12,marginTop:10}}><Link href="/terms">使用條款</Link><Link href="/privacy">隱私政策</Link><Link href="/copyright">著作權與下架申請</Link></nav>
       </footer>
     </>
   );
