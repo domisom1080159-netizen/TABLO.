@@ -129,3 +129,7 @@ where version='v1.12.0-test.1' and position('【表單穩定性】' in content)=
 update public.announcements
 set content=content||E'\\n\\n【檢舉防重複】新增資料庫唯一索引，避免同一會員對同一作品重複建立待處理中的檢舉。'
 where version='v1.12.0-test.1' and position('【檢舉防重複】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【作品刪除清理】會員刪除自己的作品時，會先清理該作品各版本的 Storage 原始檔，再刪除作品資料。'
+where version='v1.12.0-test.1' and position('【作品刪除清理】' in content)=0;
