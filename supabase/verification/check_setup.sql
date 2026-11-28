@@ -2,7 +2,7 @@
 do $$
 declare
   required_table text;
-  required_tables text[] := array['profiles','user_roles','songs','song_versions','reports','announcements','site_settings','song_favorites','account_requests','account_requests'];
+  required_tables text[] := array['profiles','user_roles','songs','song_versions','reports','announcements','site_settings','song_favorites','account_requests'];
 begin
   foreach required_table in array required_tables loop
     if to_regclass('public.' || required_table) is null then
