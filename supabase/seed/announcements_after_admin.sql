@@ -165,3 +165,9 @@ select
 from public.announcements
 where version = 'v1.12.0-test.1'
   and not exists (select 1 from public.announcements where version = 'v1.12.0-test.2');
+
+update public.announcements
+set content=content || E'\\n【Middleware 效能改善】公開頁面不再額外呼叫 Supabase 驗證 claims；只有會員與管理員受保護路由才執行登入檢查，降低公開頁面的外部請求延遲。',
+    updated_at=now()
+where version='v1.12.0-test.2'
+  and position('【Middleware 效能改善】' in content)=0;
