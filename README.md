@@ -2,7 +2,7 @@
 
 A guitar-sheet sharing archive built with Next.js 15, Supabase and Vercel.
 
-Current development build: `v1.12.0-test.1` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) and [Google OAuth setup](./docs/GOOGLE-OAUTH-SETUP.md) for the prioritized product and acceptance checklist.
+Current development build: `v1.12.0-test.1` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) and [Google OAuth setup](./docs/GOOGLE-OAUTH-SETUP.md) and [account deletion procedure](./docs/ACCOUNT-DELETION-PROCESS.md) for launch operations.
 
 ## Local development
 1. Install Node.js 20 or later.
@@ -38,7 +38,8 @@ Apply migrations in order from `supabase/migrations` using the Supabase SQL Edit
 18. `0018_member_favorites.sql`
 19. `0019_account_requests.sql`
 20. `0020_member_avatars.sql`
-21. `0021_admin_audit_logs.sql`\n22. `0022_account_deletion_foreign_keys.sql`
+21. `0021_admin_audit_logs.sql`
+22. `0022_account_deletion_foreign_keys.sql`
 
 The public archive currently supports title/artist search, genre and difficulty filters, sorting and pagination. Legal information pages are test drafts and require owner/legal review and a published contact channel before launch.
 
