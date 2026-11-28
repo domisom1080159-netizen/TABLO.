@@ -37,7 +37,7 @@ export async function GET() {
     account:{id:user.id,email:user.email,created_at:user.created_at},
     profile:profileResult.data,
     songs,
-    song_versions:versionsResult.data||[],
+    song_versions:versions,
     favorites:favoritesResult.data||[],
     reports:reportsResult.data||[],
     account_requests:requestsResult.data||[],
