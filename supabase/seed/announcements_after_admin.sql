@@ -5,6 +5,18 @@ begin
  select user_id into v_admin from public.user_roles where role='admin' order by created_at limit 1;
  if v_admin is null then raise exception 'Assign the first admin before seeding announcements'; end if;
  insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.0.0','TABLO. 初始版本與公告系統建立','新功能',
+ E'【初始網站】建立 TABLO. 吉他譜分享平台的第一個可持續開發版本。\\n\\n【更新公告】建立版本更新公告系統，支援公告分類、公告詳細內容、首頁最新公告，以及管理員公告管理介面。\\n\\n【管理方式】公告內容可由管理員維護，作為後續功能更新與修正的正式紀錄。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.0.0');
+
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.1.0','作品管理與版本更新流程','新功能',
+ E'【我的作品】新增會員自己的作品管理入口。\\n\\n【作品編輯】新增作品編輯頁面，讓投稿者管理已發布的吉他譜資料。\\n\\n【版本更新】新增版本更新 RPC，為後續保留作品版本紀錄與更新流程建立基礎。\\n\\n【檢舉功能】新增檢舉表單，讓使用者能回報有問題的作品。\\n\\n【部署文件】補充更完整的部署說明，整理網站上線所需設定。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.1.0');
+
+ insert into public.announcements(version,title,category,content,author_id,is_published)
  select 'v1.2.0','TABLO. 穩定性與上線準備更新','改善',
  E'【上傳流程】作品與第一個版本改為單一資料庫交易，避免中途失敗留下不完整作品。\n\n【檔案檢查】上傳時檢查副檔名、MIME 類型與 15MB 大小限制。\n\n【開發品質】加入 TypeScript 型別檢查與 GitHub Actions 自動建置流程。\n\n【修正】修正 Google OAuth callback 的 Cookie 型別問題。\n\n【注意】此版本仍需完成 Supabase Migration、Google OAuth 網域設定與正式環境測試後才能對外開放。',
  v_admin,true
