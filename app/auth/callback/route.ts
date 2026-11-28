@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   const code = searchParams.get('code');
   const next = searchParams.get('next') || '/my';
   const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/my';
-  if (!code) return NextResponse.redirect(new URL('/login?error=oauth_callback_missing_code', origin));
+  if (providerError) return NextResponse.redirect(new URL(`/login?error_description=${encodeURIComponent(providerError)}`, origin));\n  if (!code) return NextResponse.redirect(new URL('/login?error=oauth_callback_missing_code', origin));
 
   const cookieStore = await cookies();
   const supabase = createServerClient(
