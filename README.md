@@ -33,7 +33,7 @@ values ('YOUR_AUTH_USER_UUID', 'admin')
 on conflict (user_id) do update set role = 'admin';
 ```
 
-After assigning the admin, run `supabase/seed/announcements_after_admin.sql` once to publish the initial release notes in the site changelog. Do not expose the SQL Editor or service-role credentials to site visitors. The role table intentionally has no member-facing insert/update policy.
+After assigning the admin, run `supabase/seed/announcements_after_admin.sql` once to publish the initial release notes in the site changelog. Then run `supabase/verification/check_setup.sql` to verify the tables, RLS and Storage bucket. Do not expose the SQL Editor or service-role credentials to site visitors. The role table intentionally has no member-facing insert/update policy.
 
 ## OAuth
 In Supabase Authentication > URL Configuration, set the Site URL to the deployed site and add:
