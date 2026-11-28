@@ -35,3 +35,6 @@
 - 使用說明頁新增 Google 登入常見問題。
 
 - 投稿頁新增 PDF／圖片即時預覽，並修正非同步提交前擷取表單資料的流程。
+
+- 新增 `0022_account_deletion_foreign_keys.sql`，確保刪除會員時移除其作品、保留其他作品版本歷史並匿名化作者／檢舉者資訊。
+- 新增 `docs/ACCOUNT-DELETION-PROCESS.md`，說明人工刪除前的檔案清理、管理員保護與驗證步驟。
