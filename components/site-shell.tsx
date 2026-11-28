@@ -64,7 +64,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="footer-brand">TABLO<span>.</span></div>
         <div>Made for people who love music.</div>
         <div>分享前請確認樂譜授權狀態。</div>
-        <nav aria-label="法律與說明" style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:12,marginTop:10}}><Link href="/terms">使用條款</Link><Link href="/privacy">隱私政策</Link><Link href="/copyright">著作權與下架申請</Link></nav>
+        <nav aria-label="法律與說明" style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:12,marginTop:10}}><Link href="/help">使用說明</Link><Link href="/terms">使用條款</Link><Link href="/privacy">隱私政策</Link><Link href="/copyright">著作權與下架申請</Link></nav>
       </footer>
     </>
   );
