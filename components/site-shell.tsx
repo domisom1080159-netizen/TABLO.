@@ -36,7 +36,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     ['探索', '/'],
     ['聊天室', '/#lounge'],
     ['更新公告', '/updates'],
-    ['測試樂譜', '/test-sheet'],
     ['回饋與建議', '/feedback'],
     ['上傳樂譜', '/upload'],
     ['我的作品', '/my'],
