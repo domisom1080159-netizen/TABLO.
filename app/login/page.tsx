@@ -21,7 +21,7 @@ export default function Login() {
     if (value.includes('invalid login credentials')) return 'Email 或密碼不正確。請確認輸入內容，或使用忘記密碼重新設定。';
     if (value.includes('email not confirmed')) return '這個 Email 尚未完成驗證，請先到信箱收取驗證信。';
     if (value.includes('user already registered')) return '這個 Email 已經註冊，請切換到登入。';
-    if (value.includes('password should be')) return '密碼長度不足，請使用至少 6 個字元的密碼。';
+    if (value.includes('password should be')) return '密碼長度不足，請使用至少 8 個字元的密碼。';
     if (value.includes('provider is not enabled')) return 'Google 登入尚未在 Supabase 啟用，請先完成 Google Provider 設定。';
     if (value.includes('access_denied')) return '你取消了 Google 登入，沒有變更帳號狀態。';
     if (value.includes('redirect_uri_mismatch')) return 'Google OAuth 回呼網址不相符，請檢查 Google Cloud 的授權重新導向 URI。';
@@ -89,7 +89,7 @@ export default function Login() {
       <input id="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
       <label htmlFor="password">密碼</label>
       <div style={{ position: 'relative' }}>
-        <input id="password" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={6} value={password} onChange={e => setPassword(e.target.value)} style={{ paddingRight: 76 }} />
+        <input id="password" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={mode === 'signup' ? 8 : 6} value={password} onChange={e => setPassword(e.target.value)} style={{ paddingRight: 76 }} />
         <button type="button" className="muted" onClick={() => setShowPassword(v => !v)} style={{ position: 'absolute', right: 10, top: 8, border: 0, background: 'transparent', cursor: 'pointer', fontSize: 12 }}>{showPassword ? '隱藏' : '顯示'}</button>
       </div>
       <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
