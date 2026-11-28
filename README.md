@@ -33,6 +33,7 @@ Apply migrations in order from `supabase/migrations` using the Supabase SQL Edit
 15. `0015_security_hardening_and_fk_indexes.sql`
 16. `0016_api_grants_and_private_admin_helper.sql`
 17. `0017_reports_rls_initplan_optimization.sql`
+18. `0018_member_favorites.sql`
 
 Before opening registration, configure the single administrator account. After the intended owner has registered and verified their email, locate that user's UUID in Supabase Authentication > Users, then run this once in SQL Editor (replace the UUID):
 
