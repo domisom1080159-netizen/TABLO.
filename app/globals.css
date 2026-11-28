@@ -210,3 +210,58 @@ input, textarea, select { border-radius: 3px; }
   .loading-spinner { animation: none; border-top-color: var(--green); }
   .loading-dots::after { animation: none; content: '...'; }
 }
+
+
+/* v1.12.0-test.10 — keep the floating feedback action inside the viewport */
+.feedback-float {
+  position: fixed !important;
+  inset-inline-start: auto !important;
+  inset-inline-end: max(24px, env(safe-area-inset-right)) !important;
+  left: auto !important;
+  right: max(24px, env(safe-area-inset-right)) !important;
+  top: auto !important;
+  bottom: max(24px, env(safe-area-inset-bottom)) !important;
+  z-index: 50;
+  display: inline-flex;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 5px 20px rgba(0,0,0,.14);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.feedback-float span:first-child {
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--green);
+  font-size: 14px;
+}
+.feedback-float:hover {
+  transform: translateY(-2px);
+  border-color: var(--green);
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+@media (max-width: 767px) {
+  .feedback-float {
+    inset-inline-end: max(14px, env(safe-area-inset-right)) !important;
+    right: max(14px, env(safe-area-inset-right)) !important;
+    bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    min-height: 42px;
+    padding-inline: 13px;
+  }
+}
