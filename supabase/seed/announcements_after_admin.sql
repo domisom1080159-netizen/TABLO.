@@ -171,3 +171,9 @@ set content=content || E'\\n【Middleware 效能改善】公開頁面不再額�
     updated_at=now()
 where version='v1.12.0-test.2'
   and position('【Middleware 效能改善】' in content)=0;
+
+update public.announcements
+set content=content || E'\\n【匿名路由快速攔截】未登入且沒有 Supabase 工作階段 Cookie 時，受保護頁面會直接導向登入，不必先發出 Auth 網路請求；若有 Cookie 仍會驗證 claims 才放行。',
+    title='登入與密碼重設流程穩定性修正'
+where version='v1.12.0-test.2'
+  and position('【匿名路由快速攔截】' in content)=0;
