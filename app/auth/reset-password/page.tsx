@@ -15,10 +15,22 @@ export default function ResetPassword() {
     if (password.length < 8) { setMessage('密碼至少需要 8 個字元。'); return; }
     if (password !== confirm) { setMessage('兩次輸入的密碼不一致。'); return; }
     setBusy(true);
-    const { error } = await supabaseBrowser().auth.updateUser({ password });
-    setBusy(false);
-    if (error) setMessage(error.message);
-    else { setMessage('密碼已更新，正在前往會員中心…'); setTimeout(() => router.replace('/my'), 800); }
+    setMessage('');
+    try {
+      const { error } = await supabaseBrowser().auth.updateUser({ password });
+      if (error) throw error;
+      setMessage('密碼已更新，正在前往會員中心…');
+      setTimeout(() => router.replace('/my'), 800);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message.toLowerCase() : '';
+      if (detail.includes('session') || detail.includes('token') || detail.includes('expired')) {
+        setMessage('重設連結可能已過期或已使用，請回登入頁重新寄送密碼重設信。');
+      } else {
+        setMessage(error instanceof Error ? error.message : '更新密碼失敗，請稍後再試。');
+      }
+    } finally {
+      setBusy(false);
+    }
   }
   return <div className="panel" style={{ maxWidth: 460, margin: '30px auto' }}>
     <span className="tag">ACCOUNT SECURITY</span><h1 className="serif" style={{ fontSize: 32 }}>重設密碼</h1>
