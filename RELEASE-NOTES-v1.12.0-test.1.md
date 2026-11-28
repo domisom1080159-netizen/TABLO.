@@ -51,3 +51,5 @@
 - 新增正式上線站長檢查清單，涵蓋 OAuth、SMTP、密碼安全、網域、法律審閱與端到端驗收。
 
 - 加強會員、投稿、檢舉、作品編輯與管理員路由的 middleware 身分驗證；登入後會返回原本想前往的頁面。
+
+- 最新測試版已部署至 Vercel Preview 並達到 READY；部署 commit 為 `cdcd7fd`。CI run #518 的 npm audit、TypeScript、Production Build 與 smoke tests 全數通過。
