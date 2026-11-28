@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase-server';
 import MemberTools from './member-tools';
+import AccountRequests from './account-requests';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,12 +10,13 @@ export default async function MyWorks() {
   const db = await supabaseServer();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect('/login');
-  const [{ data: profile }, { data: role }, { data: songs }, { data: favorites }, { data: reports }] = await Promise.all([
+  const [{ data: profile }, { data: role }, { data: songs }, { data: favorites }, { data: reports }, { data: accountRequests }] = await Promise.all([
     db.from('profiles').select('username,avatar_url,created_at,is_suspended').eq('id', user.id).maybeSingle(),
     db.from('user_roles').select('role').eq('user_id', user.id).maybeSingle(),
     db.from('songs').select('id,title,artist,genre,difficulty,status,updated_at').eq('uploader_id', user.id).order('updated_at', { ascending: false }),
     db.from('song_favorites').select('created_at,songs(id,title,artist,genre,status)').eq('user_id', user.id).order('created_at', { ascending: false }),
     db.from('reports').select('id,reason,status,created_at,songs(title)').eq('reporter_id', user.id).order('created_at', { ascending: false }).limit(10),
+    db.from('account_requests').select('id,request_type,status,message,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(10),
   ]);
   const published = (songs || []).filter(song => song.status === 'published').length;
   const hidden = (songs || []).filter(song => song.status !== 'published').length;
@@ -53,6 +55,8 @@ export default async function MyWorks() {
       {(reports || []).map((report: any) => <div key={report.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', gap: 12 }}><div><strong style={{ fontSize: 13 }}>{Array.isArray(report.songs) ? report.songs[0]?.title : report.songs?.title || '已移除的作品'}</strong><p className="muted" style={{ fontSize: 11 }}>{report.reason} · {new Date(report.created_at).toLocaleDateString('zh-TW')}</p></div><span className="tag">{report.status === 'pending' ? '處理中' : report.status === 'resolved' ? '已解決' : '已檢視'}</span></div>)}
       {!reports?.length && <p className="muted" style={{ fontSize: 13 }}>目前沒有檢舉紀錄。</p>}
     </div>
+    <h2 className="serif" style={{ fontSize: 26, marginTop: 32 }}>資料權利</h2>
+    <AccountRequests userId={user.id} initial={(accountRequests||[]) as any}/>
     <h2 className="serif" style={{ fontSize: 26, marginTop: 32 }}>個人設定</h2>
     <div style={{ marginTop: 12 }}><MemberTools userId={user.id} username={profile?.username || ''} avatarUrl={profile?.avatar_url || ''} /></div>
     <p className="muted" style={{ fontSize: 11, marginTop: 20 }}>登入帳號：{user.email} · 加入時間：{new Date(profile?.created_at || user.created_at).toLocaleDateString('zh-TW')}</p>
