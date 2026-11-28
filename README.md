@@ -44,6 +44,7 @@ Apply migrations in order from `supabase/migrations` using the Supabase SQL Edit
 24. `0024_admin_role_read_policy.sql`
 25. `0025_remove_redundant_user_roles_policy.sql`
 26. `0026_test_build_feedback.sql`
+27. `0027_admin_dev_logs_public_changelog.sql`
 
 The public archive currently supports title/artist search, genre and difficulty filters, sorting and pagination. Legal information pages are test drafts and require owner/legal review and a published contact channel before launch.
 
@@ -73,3 +74,10 @@ In Google Cloud OAuth settings, configure the Supabase callback URL shown by Sup
 - Published song pages use the same sheet reader; favorites remain available for signed-in members.
 - `/feedback` accepts visitor feedback and stores it in `public.feedback_messages`; admins can review messages at `/admin/feedback`.
 - Apply migration `0026_test_build_feedback.sql` before using the feedback form. This build stores feedback in the database; automatic email notifications require a separately configured mail provider. Admins can reply to a provided email address from the inbox.
+
+
+## Internal development log
+- `/admin/dev-log` is restricted to administrators and stores engineering/deployment notes separately from the member-facing release announcements.
+- Public release announcements are sorted by semantic version (including TEST suffix numbers), not by database insertion timestamp.
+- Supabase Storage bucket `guitar-sheets` is a separate persistent object store from the Next.js deployment; redeploying application code does not overwrite uploaded sheet files. Keep independent backups and never use a destructive bucket reset as part of a routine deployment.
+- The current admin upload switch pauses new uploads only. A full-site maintenance mode and an operator-friendly rollback runbook remain to be implemented and tested before launch.
