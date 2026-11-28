@@ -1,4 +1,4 @@
--- Run in Supabase SQL Editor after applying migrations 0001-0019.
+-- Run in Supabase SQL Editor after applying migrations 0001-0020.
 do $$
 declare
   required_table text;
