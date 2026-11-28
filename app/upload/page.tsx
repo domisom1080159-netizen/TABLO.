@@ -82,15 +82,15 @@ export default function Upload() {
   return <div className="panel" style={{maxWidth:680,margin:'auto'}}>
     <span className="tag">CONTRIBUTE</span>
     <h1 className="serif" style={{fontSize:34}}>分享你的吉他譜</h1>
-    <p className="muted" style={{fontSize:13}}>投稿後會立即公開。請確認你有權分享檔案或文字內容。</p>
+    <p className="muted" style={{fontSize:13}}>建議優先上傳 PDF，方便閱讀、列印與分享。PNG／JPG 會保留原始圖片格式，不會自動轉成 PDF；文字譜則保留為文字檔下載。</p>
     <form onSubmit={submit}>
       <label htmlFor="upload-title">歌曲名稱 *</label><input id="upload-title" name="title" required maxLength={150}/>
       <label htmlFor="upload-artist">歌手 / 樂團</label><input id="upload-artist" name="artist" maxLength={150}/>
       <label htmlFor="upload-genre">曲風</label><select id="upload-genre" name="genre"><option>流行</option><option>日韓</option><option>英文</option><option>搖滾</option><option>其他</option></select>
       <label htmlFor="upload-difficulty">難度</label><select id="upload-difficulty" name="difficulty"><option>初級</option><option>中級</option><option>進階</option></select>
-      <label htmlFor="upload-type">譜面類型</label><select id="upload-type" name="type" value={type} onChange={e=>{setType(e.target.value as 'pdf'|'image'|'text');setFile(null);}}><option value="pdf">PDF</option><option value="image">圖片</option><option value="text">文字吉他譜</option></select>
+      <label htmlFor="upload-type">譜面類型（建議優先選擇 PDF）</label><select id="upload-type" name="type" value={type} onChange={e=>{setType(e.target.value as 'pdf'|'image'|'text');setFile(null);}}><option value="pdf">PDF</option><option value="image">圖片</option><option value="text">文字吉他譜</option></select>
       {type!=='text'&&<>
-        <label htmlFor="upload-file">檔案（PDF / PNG / JPG，15MB 以內）</label>
+        <label htmlFor="upload-file">檔案（PDF / PNG / JPG，15MB 以內；圖片將以原始格式提供下載）</label>
         <input id="upload-file" type="file" accept={type==='pdf'?'.pdf,application/pdf':'.png,.jpg,.jpeg,image/png,image/jpeg'} disabled={busy} onChange={event=>setFile(event.target.files?.[0]||null)}/>
         {file&&<p className="muted" style={{fontSize:12}}>已選擇：{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}
         {previewUrl&&<div className="panel" style={{marginTop:12}}>
