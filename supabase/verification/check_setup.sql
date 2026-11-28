@@ -1,8 +1,8 @@
--- Run in Supabase SQL Editor after applying migrations 0001-0017.
+-- Run in Supabase SQL Editor after applying migrations 0001-0018.
 do $$
 declare
   required_table text;
-  required_tables text[] := array['profiles','user_roles','songs','song_versions','reports','announcements','site_settings'];
+  required_tables text[] := array['profiles','user_roles','songs','song_versions','reports','announcements','site_settings','song_favorites'];
 begin
   foreach required_table in array required_tables loop
     if to_regclass('public.' || required_table) is null then
@@ -64,7 +64,7 @@ select
 from pg_policies
 where schemaname in ('public','storage')
   and (
-    tablename in ('songs','song_versions','user_roles','reports','announcements','site_settings')
+    tablename in ('songs','song_versions','user_roles','reports','announcements','site_settings','song_favorites')
     or (schemaname='storage' and tablename='objects')
   )
 order by schemaname, tablename, policyname;
