@@ -35,14 +35,14 @@ export default async function Updates() {
   // Show bundled notes until the database is seeded; always sort semantically by version.
   if (!data.length) data = initialReleaseNotes;
   data = data.map(item => ({ ...item, version: item.version.includes('-test.') ? item.version : item.version + '-test.1' }));
+  const versionParts = (value: string) => {
+    const match = (value || '').match(/^v?(\d+)\.(\d+)\.(\d+)(?:-test\.(\d+))?$/i);
+    return match ? [Number(match[1]), Number(match[2]), Number(match[3]), match[4] ? Number(match[4]) : 0] : [0,0,0,0];
+  };
   data.sort((a, b) => {
-    const parse = (value: string) => {
-      const match = /^v?(\d+)\\.(\d+)\\.(\d+)(?:-test\\.(\d+))?$/.exec(value || '');
-      return match ? { major:Number(match[1]), minor:Number(match[2]), patch:Number(match[3]), test:match[4] ? Number(match[4]) : null } : { major:0, minor:0, patch:0, test:null };
-    };
-    const av=parse(a.version), bv=parse(b.version);
-    return bv.major-av.major || bv.minor-av.minor || bv.patch-av.patch ||
-      (av.test===null ? (bv.test===null?0:-1) : bv.test===null ? 1 : bv.test-av.test);
+    const av=versionParts(a.version), bv=versionParts(b.version);
+    for (let i=0;i<4;i++) if (av[i]!==bv[i]) return bv[i]-av[i];
+    return new Date(b.published_at).getTime()-new Date(a.published_at).getTime();
   });
 
   return (
