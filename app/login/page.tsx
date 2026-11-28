@@ -1,17 +1,16 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
 import { supabaseBrowser } from '@/lib/supabase';
 
 export default function Login() {
-  const router = useRouter();
-  const search = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(search.get('error') ? '登入流程未完成，請重新登入；若使用 Google，請確認管理端 OAuth 設定。' : '');
+  const [message, setMessage] = useState('');
+  useEffect(() => { if (new URLSearchParams(window.location.search).has('error')) setMessage('登入流程未完成，請重新登入；若使用 Google，請確認管理端 OAuth 設定。'); }, []);
   const [showPassword, setShowPassword] = useState(false);
 
   function friendlyError(error: string) {
