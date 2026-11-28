@@ -1,4 +1,4 @@
--- Run in Supabase SQL Editor after applying migrations 0001-0022.
+-- Run in Supabase SQL Editor after applying migrations 0001-0023.
 do $$
 declare
   required_table text;
@@ -58,6 +58,9 @@ begin
   end if;
   if position('ON DELETE SET NULL' in pg_get_constraintdef((select oid from pg_constraint where conname='announcements_author_id_fkey'))) = 0 then
     raise exception 'Deleting a member must preserve announcements with null author attribution';
+  end if;
+  if not exists(select 1 from pg_indexes where schemaname='public' and indexname='reports_one_open_per_member_per_song') then
+    raise exception 'Missing duplicate active report protection index';
   end if;
   if exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='sheets_owner_update') then
     raise exception 'Storage file overwrite policy must be removed';
