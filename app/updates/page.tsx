@@ -33,6 +33,7 @@ export default async function Updates() {
   }
   // Show bundled notes until the database is seeded; always sort semantically by version.
   if (!data.length) data = initialReleaseNotes;
+  data = data.map(item => ({ ...item, version: /-test\\.\\d+$/.test(item.version) ? item.version : item.version + '-test.1' }));
   data.sort((a, b) => {
     const parse = (value: string) => {
       const match = /^v?(\d+)\\.(\d+)\\.(\d+)(?:-test\\.(\d+))?$/.exec(value || '');
