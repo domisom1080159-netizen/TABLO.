@@ -11,6 +11,6 @@ export default async function AdminDashboard(){
   db.from('profiles').select('id',{count:'exact',head:true}),
   db.from('announcements').select('id',{count:'exact',head:true})
  ]);
- const cards=[['全部作品',songs.count??0,'/admin/songs'],['待處理檢舉',reports.count??0,'/admin/reports'],['會員數',users.count??0,'/admin/users'],['更新公告',updates.count??0,'/admin/updates']];
+ const cards=[['全部作品',songs.count??0,'/admin/songs'],['待處理檢舉',reports.count??0,'/admin/reports'],['會員數',users.count??0,'/admin/users'],['更新公告',updates.count??0,'/admin/updates'],['網站設定','管理','/admin/settings']];
  return <section><span className="tag">TABLO. CONTROL ROOM</span><h1 className="serif" style={{fontSize:42}}>管理員後台</h1><p className="muted">登入身分：{user.email}</p><div className="gridcards" style={{marginTop:24}}>{cards.map(([label,count,href])=><Link className="panel" href={String(href)} key={String(href)}><div className="muted" style={{fontSize:13}}>{label}</div><div className="serif" style={{fontSize:38,marginTop:8}}>{count}</div><div style={{fontSize:12,textDecoration:'underline',marginTop:12}}>進入管理 →</div></Link>)}</div></section>;
 }
