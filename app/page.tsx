@@ -3,6 +3,14 @@ import { createClient } from '@supabase/supabase-js';
 
 export const revalidate = 0;
 
+const fallbackUpdate = {
+  id: 'release-v1.9.0',
+  version: 'v1.9.0',
+  title: '五款主題與三端響應式介面',
+  category: '新功能',
+  published_at: '2026-11-28',
+};
+
 type Song = {
   id: string;
   title: string;
@@ -14,7 +22,7 @@ type Song = {
 async function getData(search: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return { songs: [] as Song[], updates: [] as any[] };
+  if (!url || !key) return { songs: [] as Song[], updates: [fallbackUpdate] };
 
   const db = createClient(url, key);
   let songQuery = db
@@ -45,7 +53,7 @@ async function getData(search: string) {
     .order('published_at', { ascending: false })
     .limit(3);
 
-  return { songs, updates: updates || [] };
+  return { songs, updates: updates?.length ? updates : [fallbackUpdate] };
 }
 
 export default async function Home({
