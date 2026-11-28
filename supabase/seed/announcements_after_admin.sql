@@ -101,3 +101,11 @@ end $$;
 update public.announcements
 set content=content||E'\\n\\n【使用說明】新增常見問題中心，整理搜尋、投稿、收藏、版本、檢舉與資料權利操作。\\n\\n【登入錯誤改善】Google OAuth callback 保留供應商錯誤資訊並提供繁體中文提示；新註冊與重設密碼最低長度提高為 8 字元。'
 where version='v1.12.0-test.1' and position('【使用說明】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【公開會員頁】新增會員公開個人頁，展示公開名稱、頭像與已發布作品；樂譜頁新增投稿者連結、更新日期、調弦與 Capo 資訊，sitemap 會列出公開會員頁。'
+where version='v1.12.0-test.1' and position('【公開會員頁】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【管理員稽核】新增管理員操作紀錄，追蹤作品、檢舉、公告、網站設定、會員資料與資料權利申請的變更，只有管理員可查閱。'
+where version='v1.12.0-test.1' and position('【管理員稽核】' in content)=0;
