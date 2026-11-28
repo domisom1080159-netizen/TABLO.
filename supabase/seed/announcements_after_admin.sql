@@ -159,7 +159,7 @@ insert into public.announcements (title, content, category, version, published_a
 select
   '登入與密碼重設流程穩定性修正',
   content || E'\\n\\n【v1.12.0-test.2 修正】忘記密碼寄送失敗時會顯示可理解的錯誤並解除載入狀態；重設密碼頁會處理過期或已使用的重設連結，避免未處理例外。CI 新增重設密碼頁路由 smoke test。此版本仍為測試版。',
-  '版本更新',
+  '錯誤修正',
   'v1.12.0-test.2',
   now()
 from public.announcements
