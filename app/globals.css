@@ -185,3 +185,28 @@ input, textarea, select { border-radius: 3px; }
   --accent-soft: #30372d; --hero-bg: #292d26; --hero-ink: #f1efe7;
   --hero-mark: rgba(190, 204, 168, .11); --shadow: 0 14px 38px rgba(0, 0, 0, .20);
 }
+
+
+/* v1.12.0-test.6 — visible feedback entry and clear loading affordances */
+.feedback-float {
+  position: fixed; z-index: 40; right: max(22px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom)); display: inline-flex;
+  align-items: center; gap: 9px; min-height: 48px; padding: 0 19px;
+  background: var(--green); color: #fff; border: 1px solid var(--green);
+  box-shadow: 0 8px 28px rgba(0,0,0,.18); font-size: 13px; font-weight: 700;
+  letter-spacing: .04em; transition: transform .18s ease, box-shadow .18s ease;
+}
+.feedback-float:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,.22); }
+.feedback-float span:first-child { font-size: 18px; line-height: 1; }
+.loading-screen { min-height: 260px; display: grid; place-content: center; justify-items: center; gap: 15px; text-align: center; }
+.loading-spinner { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--green); border-radius: 50%; animation: tablo-spin .8s linear infinite; }
+.loading-dots::after { content: ''; display: inline-block; width: 1.5em; text-align: left; animation: tablo-dots 1.2s steps(4,end) infinite; }
+@keyframes tablo-spin { to { transform: rotate(360deg); } }
+@keyframes tablo-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%,100% { content: '...'; } }
+@media (max-width: 767px) {
+  .feedback-float { right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); min-height: 46px; padding: 0 15px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner { animation: none; border-top-color: var(--green); }
+  .loading-dots::after { animation: none; content: '...'; }
+}
