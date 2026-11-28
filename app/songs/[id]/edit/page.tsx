@@ -94,11 +94,18 @@ export default function EditSong(){
  }
 
  async function remove(){
-  if(busy||!confirm('確定刪除這份作品？此操作無法復原。'))return;
-  setBusy(true);setMsg('正在刪除作品…');
+  if(busy||!confirm('確定刪除這份作品及所有版本？此操作無法復原。'))return;
+  setBusy(true);setMsg('正在整理作品檔案…');
   try{
+   const {data:versions,error:versionsError}=await db.from('song_versions').select('file_path').eq('song_id',id);
+   if(versionsError)throw new Error('無法讀取作品檔案紀錄：'+versionsError.message);
+   const paths=(versions||[]).map(version=>version.file_path).filter(Boolean) as string[];
+   if(paths.length){
+    const {error:storageError}=await db.storage.from('guitar-sheets').remove(paths);
+    if(storageError)throw new Error('原始檔案刪除失敗，作品尚未刪除：'+storageError.message);
+   }
    const {error}=await db.from('songs').delete().eq('id',id);
-   if(error)throw new Error(error.message);
+   if(error)throw new Error('檔案已移除，但作品資料刪除失敗：'+error.message);
    router.push('/my');router.refresh();
   }catch(error){setMsg(error instanceof Error?error.message:'刪除失敗。');}
   finally{setBusy(false);}
