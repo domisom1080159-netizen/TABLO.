@@ -13,5 +13,5 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap> {
   const db=createClient(url,key);
   const {data:profiles}=await db.from('profiles').select('id,created_at').order('created_at',{ascending:false}).limit(5000);
   const memberEntries:MetadataRoute.Sitemap=(profiles||[]).map(profile=>({url:`${base}/members/${profile.id}`,lastModified:profile.created_at,changeFrequency:'weekly',priority:0.3}));
-  return [...staticEntries,...memberEntries];
+  return [...staticEntries,...songEntries,...memberEntries];
 }
