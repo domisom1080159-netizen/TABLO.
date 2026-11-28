@@ -74,7 +74,7 @@ export default function Upload() {
       router.push(`/songs/${songId}`);
       router.refresh();
     } catch(error) {
-      if(uploadedPath)await supabaseBrowser().storage.from('guitar-sheets').remove([uploadedPath]);
+      if(uploadedPath)await supabaseBrowser().storage.from('guitar-sheets').remove([uploadedPath]).catch(()=>undefined);
       setMessage(error instanceof Error?error.message:'發生未知錯誤，請稍後再試。');
     } finally {setBusy(false);}
   }
