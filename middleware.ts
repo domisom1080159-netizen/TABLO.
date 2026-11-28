@@ -26,8 +26,21 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  // Refresh and validate the cookie-backed session on each matched request.
-  await supabase.auth.getClaims();
+  const { data: { claims }, error } = await supabase.auth.getClaims();
+  const path = request.nextUrl.pathname;
+  const requiresMember = path === '/my' || path.startsWith('/my/')
+    || path === '/upload' || path.startsWith('/upload/')
+    || path === '/report' || path.startsWith('/report/')
+    || /^\/songs\/[^/]+\/edit\/?$/.test(path);
+  const requiresAdmin = path === '/admin' || path.startsWith('/admin/');
+
+  if ((requiresMember || requiresAdmin) && (error || !claims?.sub)) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = '/login';
+    destination.searchParams.set('next', path + request.nextUrl.search);
+    return NextResponse.redirect(destination);
+  }
+
   return response;
 }
 
