@@ -89,4 +89,10 @@ begin
  E'【會員中心】新增個人資料編輯、作品統計、收藏清單、檢舉紀錄、密碼更新與登出。\\n\\n【收藏系統】樂譜頁支援收藏與取消收藏，資料儲存在會員帳號並由 RLS 保護。\\n\\n【登入改善】Email 登入成功導向會員中心，新增註冊驗證提示、忘記密碼、重設密碼及繁體中文錯誤說明。\\n\\n【工作階段】新增 Supabase SSR session refresh middleware。\\n\\n【注意】Google OAuth 憑證及網站 callback URL 仍須由站長完成設定。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.11.0');
+
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.12.0-test.1','正式上架前整體功能補強與驗收','重要通知',
+ E'【測試版本】目前開發版本統一標記為 v1.12.0-test.1，歷史 v1.x 公告保留不變。\\n\\n【探索體驗】新增曲風與難度篩選、排序及分頁。\\n\\n【上架準備】新增使用條款、隱私政策及著作權／下架說明草案。\\n\\n【後續驗收】持續補強投稿體驗、會員安全、管理流程、法律聯絡窗口、錯誤處理與自動化測試；此測試版尚非正式上線版本。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.12.0-test.1');
 end $;
