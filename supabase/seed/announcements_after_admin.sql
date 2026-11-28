@@ -71,4 +71,4 @@ begin
  E'【主題提示】主題選擇器新增目前配色的小圓點預覽，切換時同步更新，讓不同主題更容易辨識。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.10.2');
-end $;
+end $$;
