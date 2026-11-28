@@ -50,7 +50,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             {links.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
           </nav>
           <label className="theme-picker">
-            <span aria-hidden="true">◐</span>
+            <span className="theme-swatch" style={{ backgroundColor: themes.find((item) => item.id === theme)?.swatch }} aria-hidden="true" />
             <span className="sr-only">選擇網站主題</span>
             <select aria-label="選擇網站主題" value={theme} onChange={(event) => setTheme(event.target.value as Theme)}>
               {themes.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}
