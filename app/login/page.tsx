@@ -1,3 +1,97 @@
 'use client';
-import {useState} from 'react';import {supabaseBrowser} from '@/lib/supabase';
-export default function Login(){const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[msg,setMsg]=useState('');const db=supabaseBrowser();async function emailAuth(signup:boolean){setMsg('處理中…');const r=signup?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});setMsg(r.error?.message|| (signup?'註冊成功，請查看信箱完成驗證。':'登入成功。'));}async function google(){const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/auth/callback'}});if(error)setMsg(error.message)}return <div className="panel" style={{maxWidth:480,margin:'30px auto'}}><span className="tag">MEMBER ACCESS</span><h1 className="serif" style={{fontSize:34}}>登入 TABLO.</h1><p className="muted" style={{fontSize:13}}>登入後即可分享及管理自己的吉他譜。</p><button className="btn secondary" style={{width:'100%',marginTop:14}} onClick={google}>使用 Google 繼續</button><div className="muted" style={{textAlign:'center',margin:16,fontSize:12}}>或使用電子郵件</div><label>Email</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)}/><label>密碼</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)}/><div style={{display:'flex',gap:10,marginTop:16}}><button className="btn" onClick={()=>emailAuth(false)}>登入</button><button className="btn secondary" onClick={()=>emailAuth(true)}>註冊</button></div><p className="muted" style={{fontSize:12}}>{msg}</p></div>}
+
+import { FormEvent, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { supabaseBrowser } from '@/lib/supabase';
+
+export default function Login() {
+  const router = useRouter();
+  const search = useSearchParams();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState(search.get('error') ? '登入流程未完成，請重新登入；若使用 Google，請確認管理端 OAuth 設定。' : '');
+  const [showPassword, setShowPassword] = useState(false);
+
+  function friendlyError(error: string) {
+    const value = error.toLowerCase();
+    if (value.includes('invalid login credentials')) return 'Email 或密碼不正確。請確認輸入內容，或使用忘記密碼重新設定。';
+    if (value.includes('email not confirmed')) return '這個 Email 尚未完成驗證，請先到信箱收取驗證信。';
+    if (value.includes('user already registered')) return '這個 Email 已經註冊，請切換到登入。';
+    if (value.includes('password should be')) return '密碼長度不足，請使用至少 6 個字元的密碼。';
+    if (value.includes('provider is not enabled')) return 'Google 登入尚未在 Supabase 啟用，請先完成 Google Provider 設定。';
+    if (value.includes('redirect')) return '登入回呼網址未被 Supabase 允許，請檢查 Authentication → URL Configuration。';
+    return error;
+  }
+
+  async function emailAuth(event: FormEvent) {
+    event.preventDefault();
+    if (!email.trim() || !password) { setMessage('請填寫 Email 和密碼。'); return; }
+    setBusy(true); setMessage('');
+    try {
+      const db = supabaseBrowser();
+      const result = mode === 'signup'
+        ? await db.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${location.origin}/auth/callback?next=/my` } })
+        : await db.auth.signInWithPassword({ email: email.trim(), password });
+      if (result.error) throw result.error;
+      if (mode === 'signup') {
+        setMessage(result.data.session ? '註冊成功，正在進入會員中心…' : '驗證信已寄出！請先開啟信箱完成驗證，再回來登入。');
+        if (result.data.session) { window.location.assign('/my'); }
+      } else if (result.data.session) {
+        window.location.assign('/my');
+      } else {
+        setMessage('登入尚未建立工作階段，請重新嘗試。');
+      }
+    } catch (error) {
+      setMessage(friendlyError(error instanceof Error ? error.message : '登入失敗，請稍後再試。'));
+    } finally { setBusy(false); }
+  }
+
+  async function google() {
+    setBusy(true); setMessage('');
+    try {
+      const { error } = await supabaseBrowser().auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${location.origin}/auth/callback?next=/my` },
+      });
+      if (error) throw error;
+    } catch (error) {
+      setMessage(friendlyError(error instanceof Error ? error.message : 'Google 登入無法啟動。'));
+      setBusy(false);
+    }
+  }
+
+  async function forgotPassword() {
+    if (!email.trim()) { setMessage('請先填入 Email，再點選忘記密碼。'); return; }
+    setBusy(true); setMessage('');
+    const { error } = await supabaseBrowser().auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${location.origin}/auth/reset-password`,
+    });
+    setMessage(error ? friendlyError(error.message) : '如果這個 Email 已註冊，系統會寄出密碼重設信，請檢查收件匣與垃圾郵件。');
+    setBusy(false);
+  }
+
+  return <div className="panel" style={{ maxWidth: 480, margin: '30px auto' }}>
+    <span className="tag">MEMBER ACCESS</span>
+    <h1 className="serif" style={{ fontSize: 34 }}>{mode === 'login' ? '登入 TABLO.' : '加入 TABLO.'}</h1>
+    <p className="muted" style={{ fontSize: 13 }}>登入後即可收藏喜歡的樂譜、分享作品並管理你的帳號。</p>
+    <button className="btn secondary" style={{ width: '100%', marginTop: 14 }} onClick={google} disabled={busy}>使用 Google 繼續</button>
+    <div className="muted" style={{ textAlign: 'center', margin: 16, fontSize: 12 }}>或使用電子郵件</div>
+    <form onSubmit={emailAuth}>
+      <label htmlFor="email">Email</label>
+      <input id="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+      <label htmlFor="password">密碼</label>
+      <div style={{ position: 'relative' }}>
+        <input id="password" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={6} value={password} onChange={e => setPassword(e.target.value)} style={{ paddingRight: 76 }} />
+        <button type="button" className="muted" onClick={() => setShowPassword(v => !v)} style={{ position: 'absolute', right: 10, top: 8, border: 0, background: 'transparent', cursor: 'pointer', fontSize: 12 }}>{showPassword ? '隱藏' : '顯示'}</button>
+      </div>
+      <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
+        <button className="btn" type="submit" disabled={busy}>{busy ? '處理中…' : mode === 'login' ? '登入' : '註冊'}</button>
+        <button className="btn secondary" type="button" disabled={busy} onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(''); }}>{mode === 'login' ? '建立帳號' : '已有帳號？登入'}</button>
+      </div>
+    </form>
+    {mode === 'login' && <button type="button" onClick={forgotPassword} disabled={busy} className="muted" style={{ border: 0, background: 'transparent', padding: '14px 0 0', cursor: 'pointer', fontSize: 12 }}>忘記密碼？寄送重設信</button>}
+    {message && <p role="status" aria-live="polite" style={{ fontSize: 12, lineHeight: 1.7, marginTop: 14, color: 'var(--green)' }}>{message}</p>}
+  </div>;
+}
