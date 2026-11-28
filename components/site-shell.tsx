@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { supabaseBrowser } from '@/lib/supabase';
 
 const themes = [
   { id: 'linen', label: '奶油紙感', swatch: '#e9e2d3' },
@@ -17,12 +18,36 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('linen');
   const [mode, setMode] = useState<'light' | 'dark'>('light');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem('tablo-theme') as Theme | null;
     const savedMode = window.localStorage.getItem('tablo-mode');
     if (saved && themes.some((item) => item.id === saved)) setTheme(saved);
     if (savedMode === 'dark' || savedMode === 'light') setMode(savedMode);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    let client: ReturnType<typeof supabaseBrowser> | null = null;
+    try {
+      client = supabaseBrowser();
+      const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
+        if (active) setSignedIn(Boolean(session?.user));
+      });
+      void client.auth.getSession().then(({ data: { session } }) => {
+        if (active) setSignedIn(Boolean(session?.user));
+      }).catch(() => {
+        if (active) setSignedIn(false);
+      });
+      return () => {
+        active = false;
+        subscription.unsubscribe();
+      };
+    } catch {
+      setSignedIn(false);
+      return () => { active = false; };
+    }
   }, []);
 
   useEffect(() => {
@@ -39,7 +64,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     ['回饋與建議', '/feedback'],
     ['上傳樂譜', '/upload'],
     ['我的作品', '/my'],
-    ['登入 / 註冊', '/login'],
+    [signedIn ? '會員資料中心' : '登入 / 註冊', signedIn ? '/my' : '/login'],
   ];
 
   return (
