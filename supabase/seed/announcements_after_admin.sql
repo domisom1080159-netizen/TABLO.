@@ -145,3 +145,7 @@ where version='v1.12.0-test.1' and position('【正式上線準備】' in conten
 update public.announcements
 set content=content||E'\\n\\n【登入導向與路由保護】middleware 強制保護會員中心、投稿、檢舉、作品編輯與管理員頁面；登入後返回原本想前往的頁面。'
 where version='v1.12.0-test.1' and position('【登入導向與路由保護】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【測試版部署】v1.12.0-test.1 已部署至 Vercel Preview 並達到 READY；GitHub Actions run #518 的安全稽核、型別檢查、正式建置及路由 smoke tests 全數通過。此網址僅供測試，尚非正式上線。'
+where version='v1.12.0-test.1' and position('【測試版部署】' in content)=0;
