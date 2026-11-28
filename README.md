@@ -20,6 +20,7 @@ Apply migrations in order from `supabase/migrations` using the Supabase SQL Edit
 2. `0002_version_updates.sql`
 3. `0003_atomic_song_creation.sql`
 4. `0004_release_announcement.sql`
+5. `0005_version_restore_and_file_validation.sql`
 
 Before opening registration, configure the single administrator account. After the intended owner has registered and verified their email, locate that user's UUID in Supabase Authentication > Users, then run this once in SQL Editor (replace the UUID):
 
