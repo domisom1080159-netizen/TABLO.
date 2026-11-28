@@ -53,3 +53,7 @@
 - 加強會員、投稿、檢舉、作品編輯與管理員路由的 middleware 身分驗證；登入後會返回原本想前往的頁面。
 
 - 最新測試版已部署至 Vercel Preview 並達到 READY；部署 commit 為 `cdcd7fd`。CI run #518 的 npm audit、TypeScript、Production Build 與 smoke tests 全數通過。
+
+- Supabase 效能顧問發現 `user_roles` 有重複的管理員 SELECT RLS policy；已確認既有本人讀取政策本身包含管理員權限，因此移除重複政策，保留原有讀取權限並降低重複判斷。
+- 新增 migration `0025_remove_redundant_user_roles_policy.sql`，已套用至 Supabase。
+- 最新 Vercel Preview 已 READY，commit `cdcd7fd`；GitHub Actions run #518 全數通過。
