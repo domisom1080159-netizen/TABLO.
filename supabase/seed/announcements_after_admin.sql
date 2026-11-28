@@ -65,4 +65,4 @@ begin
  E'【資料庫效能】調整檢舉新增政策中的登入身分查詢，避免資料列逐筆重複計算，維持原有會員身分與停權檢查。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.10.1');
-end $;
+end $$;
