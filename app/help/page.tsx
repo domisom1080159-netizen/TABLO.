@@ -1,3 +1,4 @@
+import {getPublicContactSettings} from '@/lib/public-contact-settings';
 export const metadata={title:'使用說明與常見問題｜TABLO.',description:'TABLO. 吉他譜搜尋、投稿、收藏與版本管理說明。'};
 const faqs=[
  ['Google 登入為什麼可能失敗？','Google Provider 必須先由站長在 Supabase 啟用，並設定 Google Cloud OAuth Client ID、Client Secret 與回呼網址。設定步驟請參考專案的 docs/GOOGLE-OAUTH-SETUP.md。'],
@@ -10,4 +11,11 @@ const faqs=[
  ['如何下載個人資料？','登入後到會員中心的「資料權利」，可下載自己的 JSON 資料副本。PDF／圖片原始檔需在各作品頁另行下載。'],
  ['如何申請刪除帳號？','在會員中心的「資料權利」提出帳號刪除申請；目前由管理員人工確認處理，不會立即自動刪除。'],
 ];
-export default function Help(){return <section style={{maxWidth:820,margin:'auto'}}><span className="tag">HELP CENTER</span><h1 className="serif" style={{fontSize:40}}>使用說明</h1><p className="muted">常見操作與問題整理。這是測試版說明，正式上線前會補上客服聯絡窗口。</p><div style={{display:'grid',gap:12,marginTop:24}}>{faqs.map(([q,a])=><article className="panel" key={q}><h2 style={{fontSize:17,margin:'0 0 8px'}}>{q}</h2><p className="muted" style={{fontSize:13,lineHeight:1.8,margin:0}}>{a}</p></article>)}</div></section>}
+export default async function Help(){
+ const {contactEmail}=await getPublicContactSettings();
+ return <section style={{maxWidth:820,margin:'auto'}}>
+  <span className="tag">HELP CENTER</span><h1 className="serif" style={{fontSize:40}}>使用說明</h1>
+  <p className="muted">常見操作與問題整理。{contactEmail?<>需要協助？請寄信至 <a href={`mailto:${contactEmail}`}>{contactEmail}</a>。</>:'站長尚未設定客服聯絡信箱。'}</p>
+  <div style={{display:'grid',gap:12,marginTop:24}}>{faqs.map(([q,a])=><article className="panel" key={q}><h2 style={{fontSize:17,margin:'0 0 8px'}}>{q}</h2><p className="muted" style={{fontSize:13,lineHeight:1.8,margin:0}}>{a}</p></article>)}</div>
+ </section>;
+}
