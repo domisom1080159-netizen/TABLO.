@@ -9,6 +9,10 @@ export default function SheetViewer({url,fileType,textContent,title,downloadName
   const isImage=['png','jpg','jpeg','webp'].includes(type);
   const isPdf=type==='pdf';
   const change=(delta:number)=>setZoom(v=>Math.max(50,Math.min(200,v+delta)));
+  function saveSheet(){
+    if(url){const link=document.createElement('a');link.href=url+(url.includes('?')?'&':'?')+'download='+encodeURIComponent(downloadName||title);link.download=downloadName||title;link.click();return;}
+    if(textContent){const blob=new Blob([textContent],{type:'text/plain;charset=utf-8'});const objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');link.href=objectUrl;link.download=downloadName||title+'.txt';link.click();URL.revokeObjectURL(objectUrl);}
+  }
   return <section className="panel" style={{marginTop:18}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}>
       <div><strong>樂譜閱讀器</strong><div className="muted" style={{fontSize:11}}>縮放 {zoom}%</div></div>
@@ -16,7 +20,7 @@ export default function SheetViewer({url,fileType,textContent,title,downloadName
         <button className="btn secondary" type="button" onClick={()=>change(-10)} aria-label="縮小">−</button>
         <button className="btn secondary" type="button" onClick={()=>setZoom(100)}>重設</button>
         <button className="btn secondary" type="button" onClick={()=>change(10)} aria-label="放大">＋</button>
-        {url&&<a className="btn" href={url} download={downloadName||title}>另存樂譜</a>}
+        {(url||textContent)&&<button className="btn" type="button" onClick={saveSheet}>另存樂譜</button>}
       </div>
     </div>
     <div style={{marginTop:14,minHeight:240,maxHeight:'78vh',overflow:'auto',border:'1px solid var(--line)',borderRadius:10,background:'var(--surface-2)',padding:12}}>
