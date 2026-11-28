@@ -141,3 +141,7 @@ where version='v1.12.0-test.1' and position('【管理員角色檢視】' in con
 update public.announcements
 set content=content||E'\\n\\n【正式上線準備】管理後台新增一般聯絡與著作權申訴 Email 設定，會顯示於條款、隱私、著作權與說明頁。新增站長正式上線檢查清單，整理 OAuth、SMTP、密碼安全、網域、法律審閱及端到端驗收。'
 where version='v1.12.0-test.1' and position('【正式上線準備】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【登入導向與路由保護】middleware 強制保護會員中心、投稿、檢舉、作品編輯與管理員頁面；登入後返回原本想前往的頁面。'
+where version='v1.12.0-test.1' and position('【登入導向與路由保護】' in content)=0;
