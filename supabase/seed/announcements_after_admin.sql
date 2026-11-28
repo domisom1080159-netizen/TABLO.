@@ -36,7 +36,7 @@ begin
  where not exists(select 1 from public.announcements where version='v1.7.0');
  insert into public.announcements(version,title,category,content,author_id,is_published)
  select 'v1.8.0','資料庫安全與效能強化','改善',
- E'【安全性】限制一般訪客直接呼叫新會員初始化函式，降低不必要的資料庫 RPC 暴露。\\n\\n【效能】為公告作者、檢舉人、檢舉作品、網站設定更新者、版本建立者與作品目前版本等外鍵新增索引。\\n\\n【探索體驗】首頁新增歌名與歌手搜尋，支援快速篩選公開吉他譜。\\n\\n【部署檢查】完成 Vercel Preview 建置與資料庫安全檢查；Google OAuth 與首位管理員仍需完成設定。',
+ E'【安全性】限制一般訪客直接呼叫新會員初始化函式，降低不必要的資料庫 RPC 暴露。\n\n【效能】為公告作者、檢舉人、檢舉作品、網站設定更新者、版本建立者與作品目前版本等外鍵新增索引。\n\n【探索體驗】首頁新增歌名與歌手搜尋，支援快速篩選公開吉他譜。\n\n【部署檢查】完成 Vercel Preview 建置與資料庫安全檢查；Google OAuth 與首位管理員仍需完成設定。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.8.0');
 end $;
