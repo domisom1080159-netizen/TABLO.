@@ -33,3 +33,5 @@
 ## OAuth 設定說明
 - 新增站長專用 Google OAuth 設定文件 `docs/GOOGLE-OAUTH-SETUP.md`，列出 Google Cloud、Supabase Provider 與 Redirect URL 的設定步驟。
 - 使用說明頁新增 Google 登入常見問題。
+
+- 投稿頁新增 PDF／圖片即時預覽，並修正非同步提交前擷取表單資料的流程。
