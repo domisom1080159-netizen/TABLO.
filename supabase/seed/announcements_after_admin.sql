@@ -113,3 +113,7 @@ where version='v1.12.0-test.1' and position('【管理員稽核】' in content)=
 update public.announcements
 set content=content||E'\\n\\n【Google OAuth 設定說明】新增站長專用設定文件，整理 Google Cloud OAuth Client、Supabase Google Provider 與 Redirect URL 的設定步驟；使用說明頁也新增相關常見問題。'
 where version='v1.12.0-test.1' and position('【Google OAuth 設定說明】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【投稿預覽】投稿頁新增 PDF 與圖片檔案預覽，讓投稿者發布前確認檔案內容。'
+where version='v1.12.0-test.1' and position('【投稿預覽】' in content)=0;
