@@ -2,7 +2,7 @@
 
 A guitar-sheet sharing archive built with Next.js 15, Supabase and Vercel.
 
-Current development build: `v1.12.0-test.3` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) and [Google OAuth setup](./docs/GOOGLE-OAUTH-SETUP.md) and [account deletion procedure](./docs/ACCOUNT-DELETION-PROCESS.md) and [production owner checklist](./docs/PRODUCTION-OWNER-CHECKLIST.md) for launch operations.
+Current development build: `v1.12.0-test.4` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) and [Google OAuth setup](./docs/GOOGLE-OAUTH-SETUP.md) and [account deletion procedure](./docs/ACCOUNT-DELETION-PROCESS.md) and [production owner checklist](./docs/PRODUCTION-OWNER-CHECKLIST.md) for launch operations.
 
 ## Local development
 1. Install Node.js 20 or later.
@@ -43,6 +43,7 @@ Apply migrations in order from `supabase/migrations` using the Supabase SQL Edit
 23. `0023_prevent_duplicate_open_reports.sql`
 24. `0024_admin_role_read_policy.sql`
 25. `0025_remove_redundant_user_roles_policy.sql`
+26. `0026_test_build_feedback.sql`
 
 The public archive currently supports title/artist search, genre and difficulty filters, sorting and pagination. Legal information pages are test drafts and require owner/legal review and a published contact channel before launch.
 
@@ -65,3 +66,10 @@ In Google Cloud OAuth settings, configure the Supabase callback URL shown by Sup
 
 ## Verification
 `npm run typecheck` and `npm run build` are run in GitHub Actions for pull requests and pushes to the maintenance branch.
+
+
+## Test sheet and feedback
+- `/test-sheet` provides an original sample tablature for testing zoom and save/download controls.
+- Published song pages use the same sheet reader; favorites remain available for signed-in members.
+- `/feedback` accepts visitor feedback and stores it in `public.feedback_messages`; admins can review messages at `/admin/feedback`.
+- Apply migration `0026_test_build_feedback.sql` before using the feedback form. This build stores feedback in the database; automatic email notifications require a separately configured mail provider. Admins can reply to a provided email address from the inbox.
