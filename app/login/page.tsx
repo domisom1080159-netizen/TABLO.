@@ -16,7 +16,12 @@ export default function Login() {
   }, []);
   const [showPassword, setShowPassword] = useState(false);
 
-  function getSafeNext() {\n    const next = new URLSearchParams(window.location.search).get('next') || '/my';\n    return next.startsWith('/') && !next.startsWith('//') ? next : '/my';\n  }\n\n  function friendlyError(error: string) {
+  function getSafeNext() {
+    const next = new URLSearchParams(window.location.search).get('next') || '/my';
+    return next.startsWith('/') && !next.startsWith('//') ? next : '/my';
+  }
+
+  function friendlyError(error: string) {
     const value = error.toLowerCase();
     if (value.includes('invalid login credentials')) return 'Email 或密碼不正確。請確認輸入內容，或使用忘記密碼重新設定。';
     if (value.includes('email not confirmed')) return '這個 Email 尚未完成驗證，請先到信箱收取驗證信。';
