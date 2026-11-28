@@ -45,6 +45,7 @@ Apply migrations in order from `supabase/migrations` using the Supabase SQL Edit
 25. `0025_remove_redundant_user_roles_policy.sql`
 26. `0026_test_build_feedback.sql`
 27. `0027_admin_dev_logs_public_changelog.sql`
+28. `0028_public_changelog_member_facing_cleanup.sql`
 
 The public archive currently supports title/artist search, genre and difficulty filters, sorting and pagination. Legal information pages are test drafts and require owner/legal review and a published contact channel before launch.
 
