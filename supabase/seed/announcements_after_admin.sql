@@ -29,4 +29,9 @@ begin
  E'【權限修正】投稿暫停設定現在不只在畫面上阻擋，也會由資料庫 RLS 與 Storage policy 強制執行。\n\n【安全性】會員無法繞過前端直接呼叫 API 上傳新作品或建立新版本。\n\n注意：需套用 Migration 0001 至 0012。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.6.0');
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.7.0','樂譜檔案版本不可覆寫','錯誤修正',
+ E'【檔案安全】已發布的樂譜檔案改為不可原地覆寫。\n\n【版本完整性】更新檔案必須建立新的版本紀錄，舊版本檔案保持不變，避免歷史版本被悄悄修改。\n\n注意：需套用 Migration 0001 至 0014。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.7.0');
 end $$;
