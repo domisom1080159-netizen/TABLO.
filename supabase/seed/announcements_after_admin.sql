@@ -83,4 +83,10 @@ begin
  E'【主題提示】主題選擇器新增目前配色的小圓點預覽，切換時同步更新，讓不同主題更容易辨識。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.10.2');
-end $$;
+
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.11.0','會員中心與登入流程全面更新','新功能',
+ E'【會員中心】新增個人資料編輯、作品統計、收藏清單、檢舉紀錄、密碼更新與登出。\\n\\n【收藏系統】樂譜頁支援收藏與取消收藏，資料儲存在會員帳號並由 RLS 保護。\\n\\n【登入改善】Email 登入成功導向會員中心，新增註冊驗證提示、忘記密碼、重設密碼及繁體中文錯誤說明。\\n\\n【工作階段】新增 Supabase SSR session refresh middleware。\\n\\n【注意】Google OAuth 憑證及網站 callback URL 仍須由站長完成設定。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.11.0');
+end $;
