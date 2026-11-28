@@ -64,7 +64,7 @@ select
 from pg_policies
 where schemaname in ('public','storage')
   and (
-    tablename in ('songs','song_versions','user_roles','reports','announcements','site_settings','song_favorites')
+    tablename in ('songs','song_versions','user_roles','reports','announcements','site_settings','song_favorites','account_requests')
     or (schemaname='storage' and tablename='objects')
   )
 order by schemaname, tablename, policyname;
