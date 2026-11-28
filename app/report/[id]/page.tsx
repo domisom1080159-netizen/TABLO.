@@ -31,7 +31,8 @@ export default function Report() {
       setMessage('檢舉已送出，感謝協助維護 TABLO.。');
       formElement.reset();
     } catch(error) {
-      setMessage(error instanceof Error?error.message:'檢舉送出失敗，請稍後再試。');
+      const dbError=error as {code?:string;message?:string};
+      setMessage(dbError.code==='23505'?'你已經檢舉過這份作品，管理員正在處理中。':dbError.message||'檢舉送出失敗，請稍後再試。');
     } finally {setBusy(false);}
   }
 
