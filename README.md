@@ -42,6 +42,7 @@ Apply migrations in order from `supabase/migrations` using the Supabase SQL Edit
 22. `0022_account_deletion_foreign_keys.sql`
 23. `0023_prevent_duplicate_open_reports.sql`
 24. `0024_admin_role_read_policy.sql`
+25. `0025_remove_redundant_user_roles_policy.sql`
 
 The public archive currently supports title/artist search, genre and difficulty filters, sorting and pagination. Legal information pages are test drafts and require owner/legal review and a published contact channel before launch.
 
