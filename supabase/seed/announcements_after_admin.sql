@@ -19,4 +19,14 @@ begin
  E'【網站設定】管理員後台新增網站設定頁。\n\n【投稿控制】站長可以暫停或重新開放會員上傳新吉他譜，不影響既有作品瀏覽與下載。\n\n【管理後台】新增作品管理、檢舉管理、會員列表與公告管理入口。\n\n注意：需套用 Migration 0001 至 0008，並執行管理員公告 seed，才能完整啟用。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.4.0');
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.5.0','會員停權與投稿權限管理','新功能',
+ E'【會員管理】管理員可暫停或恢復會員投稿權限。\n\n【權限保護】被停權的會員無法新增作品、更新版本或送出檢舉。\n\n【管理員保護】管理員角色不會透過會員管理介面授予或移除，避免權限遭到自我提升。\n\n注意：需套用 Migration 0001 至 0010。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.5.0');
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.6.0','投稿暫停設定的資料庫權限強化','錯誤修正',
+ E'【權限修正】投稿暫停設定現在不只在畫面上阻擋，也會由資料庫 RLS 與 Storage policy 強制執行。\n\n【安全性】會員無法繞過前端直接呼叫 API 上傳新作品或建立新版本。\n\n注意：需套用 Migration 0001 至 0012。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.6.0');
 end $$;
