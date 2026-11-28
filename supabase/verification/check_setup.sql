@@ -1,0 +1,52 @@
+-- Run in Supabase SQL Editor after applying migrations 0001-0008.
+do $$
+declare
+  required_table text;
+  required_tables text[] := array['profiles','user_roles','songs','song_versions','reports','announcements','site_settings'];
+begin
+  foreach required_table in array required_tables loop
+    if to_regclass('public.' || required_table) is null then
+      raise exception 'Missing table public.%', required_table;
+    end if;
+    if not exists (
+      select 1 from pg_class
+      where oid = to_regclass('public.' || required_table)
+        and relrowsecurity = true
+    ) then
+      raise exception 'RLS is not enabled on public.%', required_table;
+    end if;
+  end loop;
+
+  if to_regprocedure('public.create_song_with_first_version(text,text,text,text,text,text,text,text)') is null then
+    raise exception 'Missing create_song_with_first_version RPC';
+  end if;
+  if to_regprocedure('public.publish_song_version(uuid,text,text,text,text)') is null then
+    raise exception 'Missing publish_song_version RPC';
+  end if;
+  if to_regprocedure('public.restore_song_version(uuid,uuid)') is null then
+    raise exception 'Missing restore_song_version RPC';
+  end if;
+  if not exists(select 1 from storage.buckets where id='guitar-sheets') then
+    raise exception 'Missing guitar-sheets Storage bucket';
+  end if;
+end $$;
+
+select
+  b.id as bucket_id,
+  b.public as is_public,
+  b.file_size_limit,
+  b.allowed_mime_types
+from storage.buckets b
+where b.id = 'guitar-sheets';
+
+select
+  tablename,
+  policyname,
+  cmd
+from pg_policies
+where schemaname in ('public','storage')
+  and (
+    tablename in ('songs','song_versions','user_roles','reports','announcements','site_settings')
+    or (schemaname='storage' and tablename='objects')
+  )
+order by schemaname, tablename, policyname;
