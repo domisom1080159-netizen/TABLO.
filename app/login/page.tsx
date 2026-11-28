@@ -1,7 +1,6 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
-import { useEffect } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase';
 
 export default function Login() {
@@ -10,7 +9,7 @@ export default function Login() {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  useEffect(() => { if (new URLSearchParams(window.location.search).has('error')) setMessage('登入流程未完成，請重新登入；若使用 Google，請確認管理端 OAuth 設定。'); }, []);
+  useEffect(() => {\n    const params = new URLSearchParams(window.location.search);\n    const error = params.get('error_description') || params.get('error') || params.get('error_code');\n    if (error) setMessage(friendlyError(error));\n  }, []);
   const [showPassword, setShowPassword] = useState(false);
 
   function friendlyError(error: string) {
@@ -19,7 +18,7 @@ export default function Login() {
     if (value.includes('email not confirmed')) return '這個 Email 尚未完成驗證，請先到信箱收取驗證信。';
     if (value.includes('user already registered')) return '這個 Email 已經註冊，請切換到登入。';
     if (value.includes('password should be')) return '密碼長度不足，請使用至少 6 個字元的密碼。';
-    if (value.includes('provider is not enabled')) return 'Google 登入尚未在 Supabase 啟用，請先完成 Google Provider 設定。';
+    if (value.includes('provider is not enabled')) return 'Google 登入尚未在 Supabase 啟用，請先完成 Google Provider 設定。';\n    if (value.includes('access_denied')) return '你取消了 Google 登入，沒有變更帳號狀態。';\n    if (value.includes('redirect_uri_mismatch')) return 'Google OAuth 回呼網址不相符，請檢查 Google Cloud 的授權重新導向 URI。';\n    if (value.includes('oauth_exchange_failed')) return 'Google 登入授權成功，但網站無法交換登入工作階段；請重新登入並檢查 Supabase callback 設定。';\n    if (value.includes('oauth_callback_missing_code')) return 'Google 沒有回傳授權碼，請重新開始登入。';
     if (value.includes('redirect')) return '登入回呼網址未被 Supabase 允許，請檢查 Authentication → URL Configuration。';
     return error;
   }
