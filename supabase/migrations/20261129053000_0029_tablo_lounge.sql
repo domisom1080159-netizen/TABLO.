@@ -18,7 +18,8 @@ create index if not exists chat_messages_author_idx
 
 alter table public.chat_messages enable row level security;
 
-grant select, insert, update on public.chat_messages to authenticated;
+grant select on public.chat_messages to anon, authenticated;
+grant insert, update on public.chat_messages to authenticated;
 
 drop policy if exists "chat messages readable by public and author" on public.chat_messages;
 create policy "chat messages readable by public and author"
