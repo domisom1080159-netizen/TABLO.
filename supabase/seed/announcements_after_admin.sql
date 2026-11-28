@@ -14,4 +14,9 @@ begin
  E'【版本紀錄】作品頁新增完整版本列表，可查看每次更新的時間、說明與檔案。\n\n【版本還原】作者或管理員可以將舊版本恢復為目前公開版本，其他版本仍會保留。\n\n【檔案安全】版本發布 RPC 會確認檔案路徑屬於目前登入者，避免引用其他會員的儲存空間路徑。\n\n【資料庫】新增 restore_song_version 與加強版 publish_song_version。\n\n注意：需依序套用資料庫 Migration 0001 至 0006，才會啟用這些功能。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.3.0');
-end $$;
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.4.0','站長網站設定與投稿控制','新功能',
+ E'【網站設定】管理員後台新增網站設定頁。\n\n【投稿控制】站長可以暫停或重新開放會員上傳新吉他譜，不影響既有作品瀏覽與下載。\n\n【管理後台】新增作品管理、檢舉管理、會員列表與公告管理入口。\n\n注意：需套用 Migration 0001 至 0008，並執行管理員公告 seed，才能完整啟用。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.4.0');
+end $;
