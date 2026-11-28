@@ -26,7 +26,7 @@ async function getData(params:{q:string;genre:string;difficulty:string;sort:stri
     query.range(from,from+PAGE_SIZE-1),
     db.from('announcements').select('id,version,title,category,published_at').eq('is_published',true)
   ]);
-  const versionParts=(value:string)=>{const m=(value||'').match(/^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-test\\.(\\d+))?$/i);return m?[Number(m[1]),Number(m[2]),Number(m[3]),m[4]?Number(m[4]):0]:[0,0,0,0];};
+  const versionParts=(value:string)=>{const m=(value||'').match(/^v?(\d+)\.(\d+)\.(\d+)(?:-test\.(\d+))?$/i);return m?[Number(m[1]),Number(m[2]),Number(m[3]),m[4]?Number(m[4]):0]:[0,0,0,0];};
   const sortedUpdates=(updates||[]).sort((a:any,b:any)=>{const av=versionParts(a.version),bv=versionParts(b.version);for(let i=0;i<4;i++){if(av[i]!==bv[i])return bv[i]-av[i];}return 0;}).slice(0,3);
   return {songs:(songs||[]) as Song[],updates:sortedUpdates,count:count||0};
 }
