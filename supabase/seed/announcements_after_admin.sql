@@ -34,4 +34,9 @@ begin
  E'【檔案安全】已發布的樂譜檔案改為不可原地覆寫。\n\n【版本完整性】更新檔案必須建立新的版本紀錄，舊版本檔案保持不變，避免歷史版本被悄悄修改。\n\n注意：需套用 Migration 0001 至 0014。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.7.0');
-end $$;
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.8.0','資料庫安全與效能強化','改善',
+ E'【安全性】限制一般訪客直接呼叫新會員初始化函式，降低不必要的資料庫 RPC 暴露。\\n\\n【效能】為公告作者、檢舉人、檢舉作品、網站設定更新者、版本建立者與作品目前版本等外鍵新增索引。\\n\\n【探索體驗】首頁新增歌名與歌手搜尋，支援快速篩選公開吉他譜。\\n\\n【部署檢查】完成 Vercel Preview 建置與資料庫安全檢查；Google OAuth 與首位管理員仍需完成設定。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.8.0');
+end $;
