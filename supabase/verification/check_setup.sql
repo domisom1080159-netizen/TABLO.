@@ -1,4 +1,4 @@
--- Run in Supabase SQL Editor after applying migrations 0001-0023.
+-- Run in Supabase SQL Editor after applying migrations 0001-0024.
 do $$
 declare
   required_table text;
@@ -61,6 +61,9 @@ begin
   end if;
   if not exists(select 1 from pg_indexes where schemaname='public' and indexname='reports_one_open_per_member_per_song') then
     raise exception 'Missing duplicate active report protection index';
+  end if;
+  if not exists(select 1 from pg_policies where schemaname='public' and tablename='user_roles' and policyname='roles_admin_read' and cmd='SELECT') then
+    raise exception 'Missing administrator role read policy';
   end if;
   if exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='sheets_owner_update') then
     raise exception 'Storage file overwrite policy must be removed';
