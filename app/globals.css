@@ -212,7 +212,7 @@ input, textarea, select { border-radius: 3px; }
 }
 
 
-/* v1.12.0-test.7 — independent palette + appearance modes */
+/* v1.12.0-test.8 — independent palette + appearance modes */
 :root[data-theme="linen"][data-mode="light"] {
   color-scheme: light;
   --paper:#f7f5f0; --surface:#fffefa; --surface-2:#eeeae1; --ink:#252722; --muted:#85847d; --line:#e6e2d9; --green:#78856b; --accent-soft:#edf0e8; --hero-bg:#eeece4; --hero-ink:#292d26; --hero-mark:rgba(91,105,79,.10); --shadow:0 12px 34px rgba(39,42,34,.045);
