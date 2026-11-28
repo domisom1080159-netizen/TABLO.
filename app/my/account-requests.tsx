@@ -22,7 +22,8 @@ export default function AccountRequests({userId,initial}:{userId:string;initial:
   const statusLabel=(status:string)=>({pending:'待處理',processing:'處理中',completed:'已完成',rejected:'未受理'}[status]||status);
   return <div className="panel" style={{marginTop:12}}>
     <span className="tag">DATA RIGHTS</span><h3 style={{fontSize:18}}>資料匯出／帳號刪除申請</h3>
-    <p className="muted" style={{fontSize:12,lineHeight:1.8}}>你可以提出個人資料匯出或帳號刪除申請。送出後由管理員人工確認；目前不會自動刪除帳號或立即產生資料匯出檔。</p>
+    <p className="muted" style={{fontSize:12,lineHeight:1.8}}>你可以直接下載自己的資料副本，也可以提出帳號刪除申請。刪除申請會由管理員人工確認，不會在送出後立即刪除帳號。</p>
+    <a className="btn secondary" href="/api/account/export" style={{display:"inline-flex",marginBottom:14}}>下載我的資料副本（JSON）</a>
     <form onSubmit={submit}>
       <label htmlFor="request-type">申請類型</label><select id="request-type" value={type} onChange={e=>setType(e.target.value as 'export'|'delete')}><option value="export">個人資料匯出</option><option value="delete">帳號刪除</option></select>
       <label htmlFor="request-message">補充說明（選填）</label><textarea id="request-message" rows={3} maxLength={2000} value={message} onChange={e=>setMessage(e.target.value)} placeholder="例如希望匯出的資料範圍，或刪除帳號的原因"/>
