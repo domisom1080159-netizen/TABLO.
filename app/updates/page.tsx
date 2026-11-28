@@ -3,6 +3,9 @@ import { createClient } from '@supabase/supabase-js';
 export const revalidate = 0;
 
 const initialReleaseNotes = [
+  { id: 'v1.10.2', version: 'v1.10.2', title: '主題色彩即時預覽', category: '改善', published_at: '2026-11-28', content: '【主題提示】主題選擇器新增目前配色的小圓點預覽，切換時同步更新，讓不同主題更容易辨識。' },
+  { id: 'v1.10.1', version: 'v1.10.1', title: '檢舉權限效能微調', category: '改善', published_at: '2026-11-28', content: '【資料庫效能】調整檢舉新增政策中的登入身分查詢，避免資料列逐筆重複計算，維持原有會員身分與停權檢查。' },
+  { id: 'v1.10.0', version: 'v1.10.0', title: '公開資料讀取與資料庫權限修正', category: '錯誤修正', published_at: '2026-11-28', content: '【訪客瀏覽】補齊公開資料讀取權限。\n\n【管理員安全】將管理員判斷移至非公開 private schema。\n\n【會員權限】補齊投稿、作品更新與版本管理權限，保留 RLS 保護。' },
   { id: 'v1.9.0', version: 'v1.9.0', title: '五款主題與三端響應式介面', category: '新功能', published_at: '2026-11-28', content: '【主題切換】新增奶油紙感、午夜黑膠、海岸藍調、暮色紫霧與抹茶森林五款主題，並記住你的選擇。\n\n【裝置支援】針對手機、平板與桌面調整導覽、內容寬度、卡片與觸控操作。\n\n【易用性】新增鍵盤焦點提示、手機收合導覽與減少動態效果支援。' },
   { id: 'v1.8.0', version: 'v1.8.0', title: '資料庫安全與效能強化', category: '改善', published_at: '2026-11-28', content: '限制新會員初始化函式的直接呼叫，新增外鍵索引，並在首頁加入歌名與歌手搜尋。' },
   { id: 'v1.7.0', version: 'v1.7.0', title: '樂譜檔案版本不可覆寫', category: '錯誤修正', published_at: '2026-11-28', content: '已發布的樂譜檔案不可原地覆寫；更新檔案必須建立新版本，舊版本保持完整。' },
