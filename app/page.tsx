@@ -4,9 +4,9 @@ import { createClient } from '@supabase/supabase-js';
 export const revalidate = 0;
 
 const fallbackUpdate = {
-  id: 'release-v1.9.0',
-  version: 'v1.9.0',
-  title: '五款主題與三端響應式介面',
+  id: 'release-v1.10.2',
+  version: 'v1.10.2',
+  title: '主題色彩即時預覽',
   category: '新功能',
   published_at: '2026-11-28',
 };
