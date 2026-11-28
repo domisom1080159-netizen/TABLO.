@@ -21,6 +21,7 @@ Apply migrations in order from `supabase/migrations` using the Supabase SQL Edit
 3. `0003_atomic_song_creation.sql`
 4. `0004_release_announcement.sql`
 5. `0005_version_restore_and_file_validation.sql`
+6. `0006_v1_3_release_announcement.sql`
 
 Before opening registration, configure the single administrator account. After the intended owner has registered and verified their email, locate that user's UUID in Supabase Authentication > Users, then run this once in SQL Editor (replace the UUID):
 
@@ -30,7 +31,7 @@ values ('YOUR_AUTH_USER_UUID', 'admin')
 on conflict (user_id) do update set role = 'admin';
 ```
 
-Do not expose the SQL Editor or service-role credentials to site visitors. The role table intentionally has no member-facing insert/update policy.
+After assigning the admin, run `supabase/seed/announcements_after_admin.sql` once to publish the initial release notes in the site changelog. Do not expose the SQL Editor or service-role credentials to site visitors. The role table intentionally has no member-facing insert/update policy.
 
 ## OAuth
 In Supabase Authentication > URL Configuration, set the Site URL to the deployed site and add:
