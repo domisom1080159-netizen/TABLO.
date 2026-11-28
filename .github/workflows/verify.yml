@@ -16,7 +16,7 @@ jobs:
           node-version: 20
       - run: npm install
       - name: Dependency security audit
-        run: npm audit --audit-level=moderate || true
+        run: npm audit --audit-level=moderate
       - run: npm run typecheck
       - run: npm run build
         env:
