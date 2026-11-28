@@ -1,8 +1,8 @@
--- Run in Supabase SQL Editor after applying migrations 0001-0018.
+-- Run in Supabase SQL Editor after applying migrations 0001-0019.
 do $$
 declare
   required_table text;
-  required_tables text[] := array['profiles','user_roles','songs','song_versions','reports','announcements','site_settings','song_favorites'];
+  required_tables text[] := array['profiles','user_roles','songs','song_versions','reports','announcements','site_settings','song_favorites','account_requests','account_requests'];
 begin
   foreach required_table in array required_tables loop
     if to_regclass('public.' || required_table) is null then
