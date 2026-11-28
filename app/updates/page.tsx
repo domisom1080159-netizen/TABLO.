@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 export const revalidate = 0;
 
 const initialReleaseNotes = [
+  { id: 'v1.1.0', version: 'v1.1.0', title: '作品管理與版本更新流程', category: '新功能', published_at: '2026-11-28', content: '【我的作品】新增會員自己的作品管理入口。\n\n【作品編輯】新增作品編輯頁面，讓投稿者管理已發布的吉他譜資料。\n\n【版本更新】新增版本更新 RPC，為後續保留作品版本紀錄與更新流程建立基礎。\n\n【檢舉功能】新增檢舉表單，讓使用者能回報有問題的作品。\n\n【部署文件】補充更完整的部署說明，整理網站上線所需設定。' },
+  { id: 'v1.0.0', version: 'v1.0.0', title: 'TABLO. 初始版本與公告系統建立', category: '新功能', published_at: '2026-11-28', content: '【初始網站】建立 TABLO. 吉他譜分享平台的第一個可持續開發版本。\n\n【更新公告】建立版本更新公告系統，支援公告分類、公告詳細內容、首頁最新公告，以及管理員公告管理介面。\n\n【管理方式】公告內容可由管理員維護，作為後續功能更新與修正的正式紀錄。' },
   { id: 'v1.10.2', version: 'v1.10.2', title: '主題色彩即時預覽', category: '改善', published_at: '2026-11-28', content: '【主題提示】主題選擇器新增目前配色的小圓點預覽，切換時同步更新，讓不同主題更容易辨識。' },
   { id: 'v1.10.1', version: 'v1.10.1', title: '檢舉權限效能微調', category: '改善', published_at: '2026-11-28', content: '【資料庫效能】調整檢舉新增政策中的登入身分查詢，避免資料列逐筆重複計算，維持原有會員身分與停權檢查。' },
   { id: 'v1.10.0', version: 'v1.10.0', title: '公開資料讀取與資料庫權限修正', category: '錯誤修正', published_at: '2026-11-28', content: '【訪客瀏覽】補齊公開資料讀取權限。\n\n【管理員安全】將管理員判斷移至非公開 private schema。\n\n【會員權限】補齊投稿、作品更新與版本管理權限，保留 RLS 保護。' },
@@ -28,8 +30,17 @@ export default async function Updates() {
       .order('published_at', { ascending: false });
     data = (rows || []) as typeof initialReleaseNotes;
   }
-  // Show the bundled public release history until the first admin seeds the database.
+  // Show bundled notes until the database is seeded; always sort semantically by version.
   if (!data.length) data = initialReleaseNotes;
+  data.sort((a, b) => {
+    const av = (a.version || '').replace(/^v/, '').split('.').map(Number);
+    const bv = (b.version || '').replace(/^v/, '').split('.').map(Number);
+    for (let i = 0; i < Math.max(av.length, bv.length); i++) {
+      const diff = (bv[i] || 0) - (av[i] || 0);
+      if (diff) return diff;
+    }
+    return 0;
+  });
 
   return (
     <>
