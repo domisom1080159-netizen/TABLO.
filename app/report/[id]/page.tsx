@@ -27,7 +27,7 @@ export default function Report() {
       const {data:{user}}=await db.auth.getUser();
       if(!user){router.push('/login');return;}
       const {error}=await db.from('reports').insert({song_id:id,reporter_id:user.id,reason,details});
-      if(error)throw new Error(error.message);
+      if(error){if(error.code==='23505'){setMessage('你已經檢舉過這份作品，管理員正在處理中。');return;}throw new Error(error.message);}
       setMessage('檢舉已送出，感謝協助維護 TABLO.。');
       formElement.reset();
     } catch(error) {
