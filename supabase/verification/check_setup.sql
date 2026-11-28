@@ -44,6 +44,12 @@ begin
   if not exists(select 1 from storage.buckets where id='guitar-sheets') then
     raise exception 'Missing guitar-sheets Storage bucket';
   end if;
+  if not exists(select 1 from storage.buckets where id='member-avatars' and public=true and file_size_limit=2097152) then
+    raise exception 'Missing or misconfigured member-avatars Storage bucket';
+  end if;
+  if has_function_privilege('anon','private.capture_admin_audit()','EXECUTE') or has_function_privilege('authenticated','private.capture_admin_audit()','EXECUTE') then
+    raise exception 'Audit trigger function must not be directly executable by API roles';
+  end if;
   if exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='sheets_owner_update') then
     raise exception 'Storage file overwrite policy must be removed';
   end if;
@@ -64,7 +70,7 @@ select
 from pg_policies
 where schemaname in ('public','storage')
   and (
-    tablename in ('songs','song_versions','user_roles','reports','announcements','site_settings','song_favorites','account_requests')
+    tablename in ('songs','song_versions','user_roles','reports','announcements','site_settings','song_favorites','account_requests','admin_audit_logs')
     or (schemaname='storage' and tablename='objects')
   )
 order by schemaname, tablename, policyname;
