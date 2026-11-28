@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 export const revalidate = 0;
 
 const initialReleaseNotes = [
+  { id: 'test-v1.12.0-test.1', version: 'v1.12.0-test.1', title: '正式上架前整體功能補強與驗收', category: '重要通知', published_at: '2026-11-28', content: '【測試版本】目前開發版本統一標記為 v1.12.0-test.1，歷史 v1.x 公告保留不變。\n\n【探索體驗】新增曲風與難度篩選、排序及分頁。\n\n【上架準備】新增使用條款、隱私政策及著作權／下架說明草案。\n\n【後續驗收】持續補強投稿體驗、會員安全、管理流程、法律聯絡窗口、錯誤處理與自動化測試；此測試版尚非正式上線版本。' },
   { id: 'v1.1.0', version: 'v1.1.0', title: '作品管理與版本更新流程', category: '新功能', published_at: '2026-11-28', content: '【我的作品】新增會員自己的作品管理入口。\n\n【作品編輯】新增作品編輯頁面，讓投稿者管理已發布的吉他譜資料。\n\n【版本更新】新增版本更新 RPC，為後續保留作品版本紀錄與更新流程建立基礎。\n\n【檢舉功能】新增檢舉表單，讓使用者能回報有問題的作品。\n\n【部署文件】補充更完整的部署說明，整理網站上線所需設定。' },
   { id: 'v1.0.0', version: 'v1.0.0', title: 'TABLO. 初始版本與公告系統建立', category: '新功能', published_at: '2026-11-28', content: '【初始網站】建立 TABLO. 吉他譜分享平台的第一個可持續開發版本。\n\n【更新公告】建立版本更新公告系統，支援公告分類、公告詳細內容、首頁最新公告，以及管理員公告管理介面。\n\n【管理方式】公告內容可由管理員維護，作為後續功能更新與修正的正式紀錄。' },
   { id: 'v1.10.2', version: 'v1.10.2', title: '主題色彩即時預覽', category: '改善', published_at: '2026-11-28', content: '【主題提示】主題選擇器新增目前配色的小圓點預覽，切換時同步更新，讓不同主題更容易辨識。' },
@@ -33,13 +34,13 @@ export default async function Updates() {
   // Show bundled notes until the database is seeded; always sort semantically by version.
   if (!data.length) data = initialReleaseNotes;
   data.sort((a, b) => {
-    const av = (a.version || '').replace(/^v/, '').split('.').map(Number);
-    const bv = (b.version || '').replace(/^v/, '').split('.').map(Number);
-    for (let i = 0; i < Math.max(av.length, bv.length); i++) {
-      const diff = (bv[i] || 0) - (av[i] || 0);
-      if (diff) return diff;
-    }
-    return 0;
+    const parse = (value: string) => {
+      const match = /^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-test\\.(\\d+))?$/.exec(value || '');
+      return match ? { major:Number(match[1]), minor:Number(match[2]), patch:Number(match[3]), test:match[4] ? Number(match[4]) : null } : { major:0, minor:0, patch:0, test:null };
+    };
+    const av=parse(a.version), bv=parse(b.version);
+    return bv.major-av.major || bv.minor-av.minor || bv.patch-av.patch ||
+      (av.test===null ? (bv.test===null?0:-1) : bv.test===null ? 1 : bv.test-av.test);
   });
 
   return (
