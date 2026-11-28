@@ -2,6 +2,7 @@ import {createClient} from '@supabase/supabase-js';
 import {notFound} from 'next/navigation';
 import VersionHistory from './version-history';
 import FavoriteButton from './favorite-button';
+import SheetViewer from '../../components/sheet-viewer';
 export const revalidate=0;
 export default async function Song({params}:{params:Promise<{id:string}>}){
  const {id}=await params;
@@ -28,7 +29,7 @@ export default async function Song({params}:{params:Promise<{id:string}>}){
   <hr style={{borderColor:'var(--line)',margin:'24px 0'}}/>
   <p className="muted" style={{fontSize:12}}>目前版本：v{current?.version_number||1} · {current?.file_type?.toUpperCase()}</p>
   <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>{currentUrl&&<a className="btn" href={currentUrl} target="_blank" rel="noreferrer">開啟 / 下載樂譜</a>}<FavoriteButton songId={s.id}/></div>
-  {current?.text_content&&<pre style={{whiteSpace:'pre-wrap',background:'#f0eee6',padding:18,borderRadius:10}}>{current.text_content}</pre>}
+  <SheetViewer title={s.title} fileType={current?.file_type} url={currentUrl} textContent={current?.text_content} downloadName={s.title+'.'+(current?.file_type||'txt')}/>
   <div style={{display:'flex',gap:14,marginTop:24,fontSize:13}}><a href={`/songs/${s.id}/edit`} style={{textDecoration:'underline'}}>編輯 / 更新作品</a><a href={`/report/${s.id}`} style={{textDecoration:'underline'}}>檢舉此作品</a></div>
   <VersionHistory songId={s.id} ownerId={s.uploader_id} versions={history}/>
  </article>;
