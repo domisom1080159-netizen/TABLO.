@@ -4,8 +4,7 @@ update public.announcements
 set version = case
   when version ~ '-test[.][0-9]+$' then version
   else version || '-test.1'
-end,
-updated_at = now()
+end
 where version !~ '-test[.][0-9]+$';
 
 create table if not exists public.feedback_messages (
