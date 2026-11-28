@@ -137,3 +137,7 @@ where version='v1.12.0-test.1' and position('【作品刪除清理】' in conten
 update public.announcements
 set content=content||E'\\n\\n【管理員角色檢視】管理員可檢視會員角色名單，角色升級／降級仍只能由站長透過資料庫操作。'
 where version='v1.12.0-test.1' and position('【管理員角色檢視】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【正式上線準備】管理後台新增一般聯絡與著作權申訴 Email 設定，會顯示於條款、隱私、著作權與說明頁。新增站長正式上線檢查清單，整理 OAuth、SMTP、密碼安全、網域、法律審閱及端到端驗收。'
+where version='v1.12.0-test.1' and position('【正式上線準備】' in content)=0;
