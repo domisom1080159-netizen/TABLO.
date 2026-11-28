@@ -9,6 +9,8 @@ const themes = [
   { id: 'ocean', label: '海岸藍調', swatch: '#dce9ed' },
   { id: 'lavender', label: '暮色紫霧', swatch: '#e9e2ef' },
   { id: 'matcha', label: '抹茶森林', swatch: '#e2e9dc' },
+  { id: 'christmas', label: '聖誕限定', swatch: '#a23d3d' },
+  { id: 'winter', label: '冬季雪境', swatch: '#5c88a8' },
 ] as const;
 
 type Theme = (typeof themes)[number]['id'];
@@ -66,7 +68,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </label>
         </div>
       </header>
-      <div role="status" className="test-build-banner" style={{textAlign:"center",padding:"7px 12px",fontSize:11,letterSpacing:".12em",background:"var(--panel)",borderBottom:"1px solid var(--line)"}}>TEST BUILD · v1.12.0-test.6 · 功能驗證中，尚非正式版</div>
+      <div role="status" className="test-build-banner" style={{textAlign:"center",padding:"7px 12px",fontSize:11,letterSpacing:".12em",background:"var(--panel)",borderBottom:"1px solid var(--line)"}}>TEST BUILD · v1.12.0-test.7 · 功能驗證中，尚非正式版</div>
       <main className="wrap site-main">{children}</main>
       <Link href="/feedback" className="feedback-float" aria-label="提供回饋與建議"><span aria-hidden="true">✳</span><span>回饋與建議</span></Link>
       <footer className="site-footer wrap">
