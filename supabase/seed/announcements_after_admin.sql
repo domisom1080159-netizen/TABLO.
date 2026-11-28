@@ -65,4 +65,10 @@ begin
  E'【資料庫效能】調整檢舉新增政策中的登入身分查詢，避免資料列逐筆重複計算，維持原有會員身分與停權檢查。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.10.1');
-end $$;
+
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.10.2','主題色彩即時預覽','改善',
+ E'【主題提示】主題選擇器新增目前配色的小圓點預覽，切換時同步更新，讓不同主題更容易辨識。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.10.2');
+end $;
