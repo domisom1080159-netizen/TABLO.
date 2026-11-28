@@ -53,4 +53,10 @@ begin
 【無障礙】補上鍵盤焦點樣式、導覽選單狀態與減少動態效果偏好支援。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.9.0');
+
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.10.0','公開資料讀取與資料庫權限修正','錯誤修正',
+ E'【訪客瀏覽修正】補齊 Supabase Data API 的最小必要資料表權限，讓未登入訪客能讀取公開吉他譜與公告。\n\n【管理員安全】將管理員判斷函式移至非公開 private schema，避免透過公開 RPC 端點直接呼叫。\n\n【會員權限】補齊投稿、作品更新、版本管理、檢舉及管理公告所需的 authenticated 權限，並保留 RLS 權限檢查。\n\n【管理保護】一般會員仍無法新增或修改管理員角色。\n\n【效能】合併會員個人資料更新政策，並將 auth helper 呼叫改為 statement-level evaluation。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.10.0');
 end $;
