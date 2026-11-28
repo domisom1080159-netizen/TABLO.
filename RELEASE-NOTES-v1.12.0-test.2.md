@@ -24,3 +24,6 @@
 4. Perform one real browser login and password reset with the owner account; verify the session survives refresh and sign-out works.
 
 Preview remains isolated from production. Do not merge or announce launch until all P0 checks pass.
+
+- Latest GitHub Actions run #560 passed npm audit, TypeScript, Next.js production build and all public/protected route smoke tests.
+- Latest Vercel Preview for commit `410bf01` is READY and uses the stable branch alias: https://tablo-git-fix-nextjs-app-router-structure-iyoyo1126-1748.vercel.app
