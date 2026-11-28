@@ -6,6 +6,16 @@ type CookieWrite = { name: string; value: string; options?: Parameters<Awaited<R
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const path = request.nextUrl.pathname;
+  const requiresMember = path === '/my' || path.startsWith('/my/')
+    || path === '/upload' || path.startsWith('/upload/')
+    || path === '/report' || path.startsWith('/report/')
+    || /^\\/songs\\/[^/]+\\/edit\\/?$/.test(path);
+  const requiresAdmin = path === '/admin' || path.startsWith('/admin/');
+
+  // Public routes do not need a Supabase round trip; only resolve claims for protected pages.
+  if (!requiresMember && !requiresAdmin) return response;
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return response;
