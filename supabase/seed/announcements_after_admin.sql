@@ -95,4 +95,4 @@ begin
  E'【測試版本】目前開發版本統一標記為 v1.12.0-test.1，歷史 v1.x 公告保留不變。\\n\\n【探索體驗】新增曲風與難度篩選、排序及分頁。\\n\\n【上架準備】新增使用條款、隱私政策及著作權／下架說明草案。\\n\\n【後續驗收】持續補強投稿體驗、會員安全、管理流程、法律聯絡窗口、錯誤處理與自動化測試；此測試版尚非正式上線版本。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.12.0-test.1');
-end $;
+end $$;
