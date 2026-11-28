@@ -1,4 +1,4 @@
-# TABLO. Launch Readiness — v1.12.0-test.2
+# TABLO. Launch Readiness — v1.12.0-test.3
 
 本文件是正式上架前的功能清單與驗收標準。歷史 v1.0.0–v1.11.0 保留不變；所有尚未正式發布的開發內容使用 `v1.12.0-test.N`。
 
@@ -73,3 +73,9 @@
 - [x] v1.12.0-test.2 GitHub Actions run #560：npm audit、TypeScript、production build、公開／受保護路由 smoke tests 全數通過。
 - [x] v1.12.0-test.2 Vercel Preview 已 READY（commit `410bf01`），穩定測試網址：https://tablo-git-fix-nextjs-app-router-structure-iyoyo1126-1748.vercel.app
 - [ ] 仍需站長實際登入、重設密碼郵件及 Google OAuth 端到端驗收。
+
+
+## v1.12.0-test.3 OAuth callback repair
+- [x] Middleware detects Supabase PKCE `code` returned to the configured Site URL root and internally routes it through `/auth/callback` for server-side code exchange.
+- [ ] Owner must allow-list the stable Vercel preview callback URL in Supabase Auth → URL Configuration; if not allow-listed, Supabase may continue to fall back to its Site URL.
+- [ ] Complete one real Google account selection and verify redirect to `/my`, session persistence after refresh, and sign-out.
