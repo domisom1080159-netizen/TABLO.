@@ -1,4 +1,4 @@
--- Run in Supabase SQL Editor after applying migrations 0001-0014.
+-- Run in Supabase SQL Editor after applying migrations 0001-0017.
 do $$
 declare
   required_table text;
@@ -28,6 +28,18 @@ begin
   end if;
   if not exists(select 1 from information_schema.columns where table_schema='public' and table_name='profiles' and column_name='is_suspended') then
     raise exception 'Missing profiles.is_suspended column';
+  end if;
+  if to_regprocedure('private.is_admin()') is null then
+    raise exception 'Missing private.is_admin helper';
+  end if;
+  if has_function_privilege('anon','public.is_admin()','EXECUTE') then
+    raise exception 'Public is_admin RPC must not be executable by anon';
+  end if;
+  if not has_table_privilege('anon','public.songs','SELECT') then
+    raise exception 'Missing anon SELECT grant on public.songs';
+  end if;
+  if has_table_privilege('authenticated','public.user_roles','INSERT') then
+    raise exception 'Members must not be able to insert user roles';
   end if;
   if not exists(select 1 from storage.buckets where id='guitar-sheets') then
     raise exception 'Missing guitar-sheets Storage bucket';
