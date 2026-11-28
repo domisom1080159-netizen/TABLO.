@@ -1,0 +1,1 @@
+export default function Loading(){return <section aria-live="polite" aria-busy="true" className="panel" style={{minHeight:180,display:'grid',placeContent:'center',textAlign:'center'}}><span className="tag">LOADING</span><p className="muted">正在載入 TABLO.，請稍候…</p></section>}
