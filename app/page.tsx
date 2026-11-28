@@ -59,7 +59,7 @@ export default async function Home({
 
   return (
     <div style={{ display: 'grid', gap: 38 }}>
-      <section style={{ background: '#e8e6da', padding: 'clamp(30px, 6vw, 58px)', borderRadius: 18, color: '#344437', position: 'relative', overflow: 'hidden' }}>
+      <section style={{ padding: 'clamp(30px, 6vw, 58px)', borderRadius: 18, position: 'relative', overflow: 'hidden' }}>
         <div style={{ fontSize: 11, letterSpacing: '.2em' }}>A PLACE FOR MUSIC LOVERS</div>
         <h1 className="serif" style={{ fontSize: 'clamp(42px, 7vw, 72px)', lineHeight: 1.02, margin: '18px 0' }}>Every song<br />has a story.</h1>
         <p style={{ maxWidth: 440, lineHeight: 1.9, marginBottom: 24 }}>收藏旋律，分享喜歡的歌。讓每一份吉他譜，都找到下一個演奏它的人。</p>
@@ -67,7 +67,7 @@ export default async function Home({
           <Link className="btn" href="/upload">＋ 分享一份吉他譜</Link>
           <a className="btn secondary" href="#archive">探索樂譜 ↓</a>
         </div>
-        <div className="serif" aria-hidden="true" style={{ position: 'absolute', right: 24, bottom: -48, fontSize: 'clamp(150px, 25vw, 280px)', lineHeight: 1, color: 'rgba(82,107,87,.10)', pointerEvents: 'none' }}>♪</div>
+        <div className="serif" aria-hidden="true" style={{ position: 'absolute', right: 24, bottom: -48, fontSize: 'clamp(150px, 25vw, 280px)', lineHeight: 1, color: 'var(--hero-mark)', pointerEvents: 'none' }}>♪</div>
       </section>
 
       <section id="archive">
