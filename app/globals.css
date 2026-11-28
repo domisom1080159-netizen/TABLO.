@@ -50,7 +50,8 @@ button, a, select { -webkit-tap-highlight-color: transparent; }
 .primary-nav a { padding: 10px 0; border-bottom: 1px solid transparent; transition: border-color .15s ease, color .15s ease; }
 .primary-nav a:hover, .primary-nav a:focus-visible { color: var(--green); border-color: var(--green); }
 .theme-picker { margin: 0; display: flex; align-items: center; gap: 7px; flex: 0 0 auto; color: var(--muted); }
-.theme-swatch { width: 12px; height: 12px; flex: 0 0 12px; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); transition: background-color .2s ease; }\n.theme-picker select { width: auto; max-width: 118px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; color: var(--ink); background: var(--surface); font-size: 11px; }
+.theme-swatch { width: 12px; height: 12px; flex: 0 0 12px; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); transition: background-color .2s ease; }
+.theme-picker select { width: auto; max-width: 118px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; color: var(--ink); background: var(--surface); font-size: 11px; }
 .mobile-menu-toggle { display: none; }
 .hero-panel { background: var(--hero-bg); color: var(--hero-ink); }\n.site-main { min-height: calc(100vh - 180px); padding-top: 34px; padding-bottom: 76px; }
 .site-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 22px; border-top: 1px solid var(--line); padding-top: 22px; padding-bottom: 30px; color: var(--muted); font-size: 11px; }
