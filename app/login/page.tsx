@@ -50,7 +50,7 @@ export default function Login() {
         setMessage(result.data.session ? '註冊成功，正在進入會員中心…' : '驗證信已寄出！請先開啟信箱完成驗證，再回來登入。');
         if (result.data.session) { window.location.assign(getSafeNext()); }
       } else if (result.data.session) {
-        window.location.assign('/my');
+        window.location.assign(getSafeNext());
       } else {
         setMessage('登入尚未建立工作階段，請重新嘗試。');
       }
