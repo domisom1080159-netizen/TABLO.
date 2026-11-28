@@ -149,3 +149,7 @@ where version='v1.12.0-test.1' and position('【登入導向與路由保護】' 
 update public.announcements
 set content=content||E'\\n\\n【測試版部署】v1.12.0-test.1 已部署至 Vercel Preview 並達到 READY；GitHub Actions run #518 的安全稽核、型別檢查、正式建置及路由 smoke tests 全數通過。此網址僅供測試，尚非正式上線。'
 where version='v1.12.0-test.1' and position('【測試版部署】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【資料庫效能修正】移除 user_roles 重複的管理員讀取 RLS policy；保留原本會員本人及管理員讀取權限，減少重複政策判斷。'
+where version='v1.12.0-test.1' and position('【資料庫效能修正】' in content)=0;
