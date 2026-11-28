@@ -59,7 +59,7 @@ export default async function Home({
 
   return (
     <div style={{ display: 'grid', gap: 38 }}>
-      <section style={{ padding: 'clamp(30px, 6vw, 58px)', borderRadius: 18, position: 'relative', overflow: 'hidden' }}>
+      <section className="hero-panel" style={{ padding: 'clamp(30px, 6vw, 58px)', borderRadius: 18, position: 'relative', overflow: 'hidden' }}>
         <div style={{ fontSize: 11, letterSpacing: '.2em' }}>A PLACE FOR MUSIC LOVERS</div>
         <h1 className="serif" style={{ fontSize: 'clamp(42px, 7vw, 72px)', lineHeight: 1.02, margin: '18px 0' }}>Every song<br />has a story.</h1>
         <p style={{ maxWidth: 440, lineHeight: 1.9, marginBottom: 24 }}>收藏旋律，分享喜歡的歌。讓每一份吉他譜，都找到下一個演奏它的人。</p>
