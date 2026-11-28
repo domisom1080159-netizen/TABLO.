@@ -36,12 +36,12 @@ jobs:
             if curl -fsS http://127.0.0.1:3000/ >/dev/null; then break; fi
             sleep 2
           done
-          for path in / /updates /login /upload /terms /privacy /copyright /help /robots.txt /sitemap.xml; do
+          for path in / /updates /login /terms /privacy /copyright /help /robots.txt /sitemap.xml; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:3000$path")
             echo "$path -> $code"
             test "$code" = "200"
           done
-          for path in /my /admin; do
+          for path in /my /admin /upload /report/00000000-0000-0000-0000-000000000000 /songs/00000000-0000-0000-0000-000000000000/edit; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:3000$path")
             echo "$path (unauthenticated) -> $code"
             test "$code" = "307"
