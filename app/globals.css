@@ -49,7 +49,7 @@ button, a, select { -webkit-tap-highlight-color: transparent; }
 .primary-nav { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 25px); font-size: 13px; }
 .primary-nav a { padding: 10px 0; border-bottom: 1px solid transparent; transition: border-color .15s ease, color .15s ease; }
 .primary-nav a:hover, .primary-nav a:focus-visible { color: var(--green); border-color: var(--green); }
-.theme-picker { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; color: var(--muted); }
+.theme-picker { margin: 0; display: flex; align-items: center; gap: 7px; flex: 0 0 auto; color: var(--muted); }
 .theme-picker select { width: auto; max-width: 118px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px; color: var(--ink); background: var(--surface); font-size: 11px; }
 .mobile-menu-toggle { display: none; }
 .hero-panel { background: var(--hero-bg); color: var(--hero-ink); }\n.site-main { min-height: calc(100vh - 180px); padding-top: 34px; padding-bottom: 76px; }
@@ -96,4 +96,11 @@ img, video, iframe { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+@media (max-width: 380px) {
+  .site-header-inner { gap: 8px; }
+  .brand-word { font-size: 24px; }
+  .brand-caption { font-size: 7px; letter-spacing: .14em; }
+  .theme-picker select { max-width: 82px; padding-inline: 6px; font-size: 9px; }
 }
