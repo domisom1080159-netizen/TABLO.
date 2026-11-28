@@ -96,3 +96,8 @@ begin
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.12.0-test.1');
 end $$;
+
+ 
+update public.announcements
+set content=content||E'\\n\\n【使用說明】新增常見問題中心，整理搜尋、投稿、收藏、版本、檢舉與資料權利操作。\\n\\n【登入錯誤改善】Google OAuth callback 保留供應商錯誤資訊並提供繁體中文提示；新註冊與重設密碼最低長度提高為 8 字元。'
+where version='v1.12.0-test.1' and position('【使用說明】' in content)=0;
