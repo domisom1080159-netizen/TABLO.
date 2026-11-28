@@ -109,3 +109,7 @@ where version='v1.12.0-test.1' and position('【公開會員頁】' in content)=
 update public.announcements
 set content=content||E'\\n\\n【管理員稽核】新增管理員操作紀錄，追蹤作品、檢舉、公告、網站設定、會員資料與資料權利申請的變更，只有管理員可查閱。'
 where version='v1.12.0-test.1' and position('【管理員稽核】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【Google OAuth 設定說明】新增站長專用設定文件，整理 Google Cloud OAuth Client、Supabase Google Provider 與 Redirect URL 的設定步驟；使用說明頁也新增相關常見問題。'
+where version='v1.12.0-test.1' and position('【Google OAuth 設定說明】' in content)=0;
