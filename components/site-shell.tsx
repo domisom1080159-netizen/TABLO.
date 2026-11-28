@@ -15,17 +15,22 @@ type Theme = (typeof themes)[number]['id'];
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('linen');
+  const [mode, setMode] = useState<'light' | 'dark'>('light');
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem('tablo-theme') as Theme | null;
+    const savedMode = window.localStorage.getItem('tablo-mode');
     if (saved && themes.some((item) => item.id === saved)) setTheme(saved);
+    if (savedMode === 'dark' || savedMode === 'light') setMode(savedMode);
   }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.mode = mode;
     window.localStorage.setItem('tablo-theme', theme);
-  }, [theme]);
+    window.localStorage.setItem('tablo-mode', mode);
+  }, [theme, mode]);
 
   const links = [
     ['探索', '/'],
@@ -51,6 +56,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <nav className={`primary-nav ${menuOpen ? 'is-open' : ''}`} aria-label="主要導覽">
             {links.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
           </nav>
+          <button type="button" className="mode-toggle" onClick={() => setMode((value) => value === 'light' ? 'dark' : 'light')} aria-label={mode === 'light' ? '切換深色模式' : '切換淺色模式'} title={mode === 'light' ? '切換深色模式' : '切換淺色模式'}>{mode === 'light' ? '☾' : '☀'}</button>
           <label className="theme-picker">
             <span className="theme-swatch" style={{ backgroundColor: themes.find((item) => item.id === theme)?.swatch }} aria-hidden="true" />
             <span className="sr-only">選擇網站主題</span>
@@ -60,7 +66,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </label>
         </div>
       </header>
-      <div role="status" className="test-build-banner" style={{textAlign:"center",padding:"7px 12px",fontSize:11,letterSpacing:".12em",background:"var(--panel)",borderBottom:"1px solid var(--line)"}}>TEST BUILD · v1.12.0-test.4 · 功能驗證中，尚非正式版</div>
+      <div role="status" className="test-build-banner" style={{textAlign:"center",padding:"7px 12px",fontSize:11,letterSpacing:".12em",background:"var(--panel)",borderBottom:"1px solid var(--line)"}}>TEST BUILD · v1.12.0-test.5 · 功能驗證中，尚非正式版</div>
       <main className="wrap site-main">{children}</main>
       <footer className="site-footer wrap">
         <div className="footer-brand">TABLO<span>.</span></div>
