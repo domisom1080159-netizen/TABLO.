@@ -177,3 +177,9 @@ set content=content || E'\\n【匿名路由快速攔截】未登入且沒有 Sup
     title='登入與密碼重設流程穩定性修正'
 where version='v1.12.0-test.2'
   and position('【匿名路由快速攔截】' in content)=0;
+
+update public.announcements
+set content=content || E'\\n【測試版重新部署】v1.12.0-test.2 已部署至 Vercel Preview（READY）；GitHub Actions run #560 的安全稽核、型別檢查、正式建置與公開／受保護路由 smoke tests 全數通過。測試網址：https://tablo-git-fix-nextjs-app-router-structure-iyoyo1126-1748.vercel.app',
+    title='登入與密碼重設流程穩定性修正'
+where version='v1.12.0-test.2'
+  and position('【測試版重新部署】' in content)=0;
