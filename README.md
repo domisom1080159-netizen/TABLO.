@@ -1,38 +1,84 @@
-# TABLO. — Guitar Sheet Archive
+# TABLO.
 
-繁體中文吉他譜分享平台。使用 Next.js App Router + Supabase，視覺採米白、森林綠與音樂雜誌編排。
+A guitar-sheet sharing archive built with Next.js 15, Supabase and Vercel.
 
-## 功能
-- 公開首頁、最新吉他譜與版本更新公告
-- Email/密碼註冊登入及 Google OAuth（需在 Supabase 啟用供應商）
-- 會員上傳 PDF、PNG、JPG 或文字吉他譜
-- 公開作品詳情及下載
-- 會員「我的作品」、編輯作品資訊、刪除作品
-- 更新樂譜時建立新版本，保留舊版本；原作品網址不變
-- 版本更新公告公開頁及管理員發布表單
-- 會員檢舉表單
-- Supabase RLS、會員/管理員角色及 Storage 寫入路徑限制
+Current development build: `v1.12.0-test.4` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) and [Google OAuth setup](./docs/GOOGLE-OAUTH-SETUP.md) and [account deletion procedure](./docs/ACCOUNT-DELETION-PROCESS.md) and [production owner checklist](./docs/PRODUCTION-OWNER-CHECKLIST.md) for launch operations.
 
-## 技術
-- Next.js 15 / React 19 / TypeScript
-- Supabase Auth / PostgreSQL / Storage
-- Tailwind CSS 4（另有少量自訂 CSS）
+## Local development
+1. Install Node.js 20 or later.
+2. Copy `.env.example` to `.env.local`.
+3. Fill in the Supabase project URL and anon/publishable key.
+4. Run `npm install`, then `npm run dev`.
 
-## 設定與部署
-請依 `DEPLOY-CHECKLIST.md` 操作。資料庫 migration 必須依序執行：
-1. `supabase/migrations/0001_tablo.sql`
-2. `supabase/migrations/0002_version_updates.sql`
+## Required environment variables
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-複製 `.env.example` 為 `.env.local`，填入 Supabase Project URL 與 Publishable/anon key。不要把 `service_role` 或 Secret Key 放進 `NEXT_PUBLIC_` 環境變數、前端程式碼或 Git。
+Never put a Supabase service-role key in client code, GitHub, or any `NEXT_PUBLIC_*` variable.
 
-## 本機啟動
-```bash
-cp .env.example .env.local
-npm install
-npm run dev
+## Database setup
+Apply migrations in order from `supabase/migrations` using the Supabase SQL Editor:
+1. `0001_tablo.sql`
+2. `0002_version_updates.sql`
+3. `0003_atomic_song_creation.sql`
+4. `0004_release_announcement.sql`
+5. `0005_version_restore_and_file_validation.sql`
+6. `0006_v1_3_release_announcement.sql`
+7. `0007_site_settings.sql`
+8. `0008_v1_4_release_announcement.sql`
+9. `0009_member_suspension.sql`
+10. `0010_v1_5_release_announcement.sql`
+11. `0011_enforce_upload_pause.sql`
+12. `0012_v1_6_release_announcement.sql`
+13. `0013_immutable_sheet_files.sql`
+14. `0014_v1_7_release_announcement.sql`
+15. `0015_security_hardening_and_fk_indexes.sql`
+16. `0016_api_grants_and_private_admin_helper.sql`
+17. `0017_reports_rls_initplan_optimization.sql`
+18. `0018_member_favorites.sql`
+19. `0019_account_requests.sql`
+20. `0020_member_avatars.sql`
+21. `0021_admin_audit_logs.sql`
+22. `0022_account_deletion_foreign_keys.sql`
+23. `0023_prevent_duplicate_open_reports.sql`
+24. `0024_admin_role_read_policy.sql`
+25. `0025_remove_redundant_user_roles_policy.sql`
+26. `0026_test_build_feedback.sql`
+27. `0027_admin_dev_logs_public_changelog.sql`
+28. `0028_public_changelog_member_facing_cleanup.sql`
+
+The public archive currently supports title/artist search, genre and difficulty filters, sorting and pagination. Legal information pages are test drafts and require owner/legal review and a published contact channel before launch.
+
+Before opening registration, configure the single administrator account. After the intended owner has registered and verified their email, locate that user's UUID in Supabase Authentication > Users, then run this once in SQL Editor (replace the UUID):
+
+```sql
+insert into public.user_roles(user_id, role)
+values ('YOUR_AUTH_USER_UUID', 'admin')
+on conflict (user_id) do update set role = 'admin';
 ```
 
-## 目前範圍與注意事項
-這是可部署的程式專案，不代表已連接使用者的 Supabase、Google OAuth 或 Vercel，也不代表已經公開上線。管理員帳號需由專案擁有者在 Supabase SQL Editor 以一次性 SQL 指定自己的 Auth UUID。一般會員不能透過網站自行升級管理員。
+After assigning the admin, run `supabase/seed/announcements_after_admin.sql` once to publish the initial release notes in the site changelog. Then run `supabase/verification/check_setup.sql` to verify the tables, RLS and Storage bucket. Do not expose the SQL Editor or service-role credentials to site visitors. The role table intentionally has no member-facing insert/update policy.
 
-目前已提供基本作品編輯/版本新增、刪除、檢舉和公告發布流程。收藏、留言、進階搜尋/分頁、完整會員管理與檢舉處理後台、上傳惡意檔案掃描及濫用速率限制尚未包含，正式公開前應再測試及補強。版本上傳會先傳 Storage 再呼叫資料庫 RPC；若 RPC 失敗，可能留下未引用的檔案，需要管理員定期清理。
+## OAuth
+In Supabase Authentication > URL Configuration, set the Site URL to the deployed site and add:
+- `http://localhost:3000/auth/callback`
+- `https://YOUR_DOMAIN/auth/callback`
+
+In Google Cloud OAuth settings, configure the Supabase callback URL shown by Supabase Authentication > Providers > Google.
+
+## Verification
+`npm run typecheck` and `npm run build` are run in GitHub Actions for pull requests and pushes to the maintenance branch.
+
+
+## Test sheet and feedback
+- `/test-sheet` provides an original sample tablature for testing zoom and save/download controls.
+- Published song pages use the same sheet reader; favorites remain available for signed-in members.
+- `/feedback` accepts visitor feedback and stores it in `public.feedback_messages`; admins can review messages at `/admin/feedback`.
+- Apply migration `0026_test_build_feedback.sql` before using the feedback form. This build stores feedback in the database; automatic email notifications require a separately configured mail provider. Admins can reply to a provided email address from the inbox.
+
+
+## Internal development log
+- `/admin/dev-log` is restricted to administrators and stores engineering/deployment notes separately from the member-facing release announcements.
+- Public release announcements are sorted by semantic version (including TEST suffix numbers), not by database insertion timestamp.
+- Supabase Storage bucket `guitar-sheets` is a separate persistent object store from the Next.js deployment; redeploying application code does not overwrite uploaded sheet files. Keep independent backups and never use a destructive bucket reset as part of a routine deployment.
+- The current admin upload switch pauses new uploads only. A full-site maintenance mode and an operator-friendly rollback runbook remain to be implemented and tested before launch.

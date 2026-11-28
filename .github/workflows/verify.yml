@@ -1,0 +1,51 @@
+name: Verify TABLO
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "fix/**"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Dependency security audit
+        run: npm audit --audit-level=moderate
+      - run: npm run typecheck
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
+
+      - name: Production smoke test
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
+          NEXT_PUBLIC_SITE_URL: https://example.test
+        run: |
+          npm run start -- --hostname 127.0.0.1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/ >/dev/null; then break; fi
+            sleep 2
+          done
+          for path in / /updates /login /auth/reset-password /terms /privacy /copyright /help /robots.txt /sitemap.xml; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:3000$path")
+            echo "$path -> $code"
+            test "$code" = "200"
+          done
+          for path in /my /admin /upload /report/00000000-0000-0000-0000-000000000000 /songs/00000000-0000-0000-0000-000000000000/edit; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:3000$path")
+            echo "$path (unauthenticated) -> $code"
+            test "$code" = "307"
+          done
+          export_code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:3000/api/account/export")
+          echo "/api/account/export (unauthenticated) -> $export_code"
+          test "$export_code" = "401"
