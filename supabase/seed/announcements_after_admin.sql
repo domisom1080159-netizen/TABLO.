@@ -133,3 +133,7 @@ where version='v1.12.0-test.1' and position('【檢舉防重複】' in content)=
 update public.announcements
 set content=content||E'\\n\\n【作品刪除清理】會員刪除自己的作品時，會先清理該作品各版本的 Storage 原始檔，再刪除作品資料。'
 where version='v1.12.0-test.1' and position('【作品刪除清理】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【管理員角色檢視】管理員可檢視會員角色名單，角色升級／降級仍只能由站長透過資料庫操作。'
+where version='v1.12.0-test.1' and position('【管理員角色檢視】' in content)=0;
