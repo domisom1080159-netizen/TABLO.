@@ -35,7 +35,7 @@ export default async function Updates() {
   if (!data.length) data = initialReleaseNotes;
   data.sort((a, b) => {
     const parse = (value: string) => {
-      const match = /^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-test\\.(\\d+))?$/.exec(value || '');
+      const match = /^v?(\d+)\\.(\d+)\\.(\d+)(?:-test\\.(\d+))?$/.exec(value || '');
       return match ? { major:Number(match[1]), minor:Number(match[2]), patch:Number(match[3]), test:match[4] ? Number(match[4]) : null } : { major:0, minor:0, patch:0, test:null };
     };
     const av=parse(a.version), bv=parse(b.version);
