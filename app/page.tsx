@@ -24,9 +24,11 @@ async function getData(params:{q:string;genre:string;difficulty:string;sort:stri
   const from=(params.page-1)*PAGE_SIZE;
   const [{data:songs,count},{data:updates}]=await Promise.all([
     query.range(from,from+PAGE_SIZE-1),
-    db.from('announcements').select('id,version,title,category,published_at').eq('is_published',true).order('published_at',{ascending:false}).limit(3)
+    db.from('announcements').select('id,version,title,category,published_at').eq('is_published',true)
   ]);
-  return {songs:(songs||[]) as Song[],updates:updates||[],count:count||0};
+  const versionParts=(value:string)=>{const m=(value||'').match(/^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-test\\.(\\d+))?$/i);return m?[Number(m[1]),Number(m[2]),Number(m[3]),m[4]?Number(m[4]):0]:[0,0,0,0];};
+  const sortedUpdates=(updates||[]).sort((a:any,b:any)=>{const av=versionParts(a.version),bv=versionParts(b.version);for(let i=0;i<4;i++){if(av[i]!==bv[i])return bv[i]-av[i];}return 0;}).slice(0,3);
+  return {songs:(songs||[]) as Song[],updates:sortedUpdates,count:count||0};
 }
 export default async function Home({searchParams}:{searchParams:Promise<{q?:string;genre?:string;difficulty?:string;sort?:string;page?:string}>}) {
   const raw=await searchParams;
@@ -50,7 +52,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{q?:stri
         <div><label htmlFor="genre-filter">曲風</label><select id="genre-filter" name="genre" defaultValue={params.genre}><option value="">全部曲風</option>{['流行','日韓','英文','搖滾','其他'].map(x=><option key={x}>{x}</option>)}</select></div>
         <div><label htmlFor="difficulty-filter">難度</label><select id="difficulty-filter" name="difficulty" defaultValue={params.difficulty}><option value="">全部難度</option>{['初級','中級','進階'].map(x=><option key={x}>{x}</option>)}</select></div>
         <div><label htmlFor="sort-filter">排序方式</label><select id="sort-filter" name="sort" defaultValue={params.sort}><option value="latest">最新收錄</option><option value="oldest">最早收錄</option><option value="title">歌名 A–Z</option></select></div>
-        <div style={{display:'flex',alignItems:'end',gap:8}}><button className="btn" type="submit">搜尋 / 篩選</button><Link className="btn secondary" href="/#archive">清除</Link></div>
+        <div style={{gridColumn:'1 / -1',display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}}><button className="btn" type="submit" style={{flex:'1 1 180px',minWidth:0,minHeight:44,whiteSpace:'nowrap',padding:'11px 18px'}}>搜尋／篩選</button><Link className="btn secondary" href="/#archive" style={{flex:'0 0 auto',minWidth:88,minHeight:44,whiteSpace:'nowrap',padding:'11px 18px',textAlign:'center'}}>清除</Link></div>
       </form>
       {songs.length?<><div className="gridcards">{songs.map(song=><Link className="panel" href={`/songs/${song.id}`} key={song.id}><span className="tag">{song.genre||'未分類'} · {song.difficulty||'難度未設定'}</span><h3 style={{margin:'14px 0 5px'}}>{song.title}</h3><div className="muted" style={{fontSize:13}}>{song.artist||'未知歌手'}</div><div className="muted" style={{fontSize:11,marginTop:18}}>查看樂譜 →</div></Link>)}</div>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,marginTop:18}}><span className="muted" style={{fontSize:12}}>第 {params.page} / {pages} 頁 · 每頁 {PAGE_SIZE} 份</span><div style={{display:'flex',gap:8}}>{params.page>1&&<Link className="btn secondary" href={pageHref(filters,params.page-1)}>上一頁</Link>}{params.page<pages&&<Link className="btn" href={pageHref(filters,params.page+1)}>下一頁</Link>}</div></div></>:<div className="panel muted">{params.q||params.genre||params.difficulty?'找不到符合條件的樂譜，試試調整搜尋或篩選條件。':'目前還沒有公開吉他譜。成為第一位分享者吧！'}</div>}
