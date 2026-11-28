@@ -27,6 +27,6 @@ export default async function Song({params}:{params:Promise<{id:string}>}){
   {currentUrl&&<a className="btn" href={currentUrl} target="_blank" rel="noreferrer">開啟 / 下載樂譜</a>}
   {current?.text_content&&<pre style={{whiteSpace:'pre-wrap',background:'#f0eee6',padding:18,borderRadius:10}}>{current.text_content}</pre>}
   <div style={{display:'flex',gap:14,marginTop:24,fontSize:13}}><a href={`/songs/${s.id}/edit`} style={{textDecoration:'underline'}}>編輯 / 更新作品</a><a href={`/report/${s.id}`} style={{textDecoration:'underline'}}>檢舉此作品</a></div>
-  <VersionHistory songId={s.id} versions={history}/>
+  <VersionHistory songId={s.id} ownerId={s.uploader_id} versions={history}/>
  </article>;
 }
