@@ -10,7 +10,7 @@ export async function middleware(request: NextRequest) {
   const requiresMember = path === '/my' || path.startsWith('/my/')
     || path === '/upload' || path.startsWith('/upload/')
     || path === '/report' || path.startsWith('/report/')
-    || /^\\/songs\\/[^/]+\\/edit\\/?$/.test(path);
+    || /^\/songs\/[^/]+\/edit\/?$/.test(path);
   const requiresAdmin = path === '/admin' || path.startsWith('/admin/');
 
   // Public routes do not need a Supabase round trip; only resolve claims for protected pages.
@@ -38,14 +38,8 @@ export async function middleware(request: NextRequest) {
 
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  const path = request.nextUrl.pathname;
-  const requiresMember = path === '/my' || path.startsWith('/my/')
-    || path === '/upload' || path.startsWith('/upload/')
-    || path === '/report' || path.startsWith('/report/')
-    || /^\/songs\/[^/]+\/edit\/?$/.test(path);
-  const requiresAdmin = path === '/admin' || path.startsWith('/admin/');
 
-  if ((requiresMember || requiresAdmin) && (error || !claims?.sub)) {
+  if ((error || !claims?.sub)) {
     const destination = request.nextUrl.clone();
     destination.pathname = '/login';
     destination.searchParams.set('next', path + request.nextUrl.search);
