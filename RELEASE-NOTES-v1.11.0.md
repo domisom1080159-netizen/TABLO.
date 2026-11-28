@@ -13,6 +13,7 @@
 - 新增忘記密碼與重設密碼頁面。
 - 對常見登入錯誤提供繁體中文說明。
 - OAuth callback 會檢查 code exchange 結果並安全導向會員中心。
+- 新增 Next.js 15 middleware，使用 Supabase SSR cookie session refresh，避免工作階段過期後會員被錯誤登出。
 
 ## 資料庫
 - 新增 `song_favorites`，以 RLS 限制會員只能讀取、建立及刪除自己的收藏。
