@@ -3,7 +3,7 @@
 The codebase is prepared as a test build, but production must remain blocked until the owner completes these external setup and verification steps.
 
 ## Supabase Auth
-- [ ] Enable leaked-password protection in Authentication → Security / Password settings.
+- [ ] **Security plan decision:** Supabase leaked-password protection is available on Pro and above. If staying on the current Free plan, record this as a known limitation and decide whether to upgrade before public launch; do not assume the toggle can be enabled on Free.
 - [ ] Configure a production SMTP provider for verification and password-reset emails; test delivery to multiple providers.
 - [ ] Set the final production Site URL and exact allowed redirect URLs in Authentication → URL Configuration.
 - [ ] Configure Google OAuth using [Google OAuth setup](./GOOGLE-OAUTH-SETUP.md).
