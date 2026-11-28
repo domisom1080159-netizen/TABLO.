@@ -1,0 +1,42 @@
+# TABLO.
+
+A guitar-sheet sharing archive built with Next.js 15, Supabase and Vercel.
+
+## Local development
+1. Install Node.js 20 or later.
+2. Copy `.env.example` to `.env.local`.
+3. Fill in the Supabase project URL and anon/publishable key.
+4. Run `npm install`, then `npm run dev`.
+
+## Required environment variables
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Never put a Supabase service-role key in client code, GitHub, or any `NEXT_PUBLIC_*` variable.
+
+## Database setup
+Apply migrations in order from `supabase/migrations` using the Supabase SQL Editor:
+1. `0001_tablo.sql`
+2. `0002_version_updates.sql`
+3. `0003_atomic_song_creation.sql`
+4. `0004_release_announcement.sql`
+
+Before opening registration, configure the single administrator account. After the intended owner has registered and verified their email, locate that user's UUID in Supabase Authentication > Users, then run this once in SQL Editor (replace the UUID):
+
+```sql
+insert into public.user_roles(user_id, role)
+values ('YOUR_AUTH_USER_UUID', 'admin')
+on conflict (user_id) do update set role = 'admin';
+```
+
+Do not expose the SQL Editor or service-role credentials to site visitors. The role table intentionally has no member-facing insert/update policy.
+
+## OAuth
+In Supabase Authentication > URL Configuration, set the Site URL to the deployed site and add:
+- `http://localhost:3000/auth/callback`
+- `https://YOUR_DOMAIN/auth/callback`
+
+In Google Cloud OAuth settings, configure the Supabase callback URL shown by Supabase Authentication > Providers > Google.
+
+## Verification
+`npm run typecheck` and `npm run build` are run in GitHub Actions for pull requests and pushes to the maintenance branch.
