@@ -1,4 +1,4 @@
--- Run in Supabase SQL Editor after applying migrations 0001-0021.
+-- Run in Supabase SQL Editor after applying migrations 0001-0022.
 do $$
 declare
   required_table text;
@@ -49,6 +49,15 @@ begin
   end if;
   if has_function_privilege('anon','private.capture_admin_audit()','EXECUTE') or has_function_privilege('authenticated','private.capture_admin_audit()','EXECUTE') then
     raise exception 'Audit trigger function must not be directly executable by API roles';
+  end if;
+  if position('ON DELETE CASCADE' in pg_get_constraintdef((select oid from pg_constraint where conname='songs_uploader_id_fkey'))) = 0 then
+    raise exception 'Deleting a member must cascade their owned songs';
+  end if;
+  if position('ON DELETE SET NULL' in pg_get_constraintdef((select oid from pg_constraint where conname='song_versions_created_by_fkey'))) = 0 then
+    raise exception 'Deleting a member must preserve version rows with null creator attribution';
+  end if;
+  if position('ON DELETE SET NULL' in pg_get_constraintdef((select oid from pg_constraint where conname='announcements_author_id_fkey'))) = 0 then
+    raise exception 'Deleting a member must preserve announcements with null author attribution';
   end if;
   if exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='sheets_owner_update') then
     raise exception 'Storage file overwrite policy must be removed';
