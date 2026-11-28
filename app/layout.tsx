@@ -1,5 +1,5 @@
 import './globals.css';
-import { SiteShell } from '@/components/site-shell';
+import { SiteShell } from '../components/site-shell';
 
 export const metadata = {
   title: 'TABLO. — Guitar Sheet Archive',
