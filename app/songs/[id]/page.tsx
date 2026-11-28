@@ -22,6 +22,8 @@ export default async function Song({params}:{params:Promise<{id:string}>}){
   <span className="tag">{s.genre||'未分類'} · {s.difficulty||'難度未設定'}</span>
   <h1 className="serif" style={{fontSize:42}}>{s.title}</h1>
   <p className="muted">{s.artist}</p>
+  <p className="muted" style={{fontSize:12}}>投稿者：<a href={`/members/${s.uploader_id}`} style={{textDecoration:'underline'}}>查看會員頁面</a> · 更新於 {new Date(s.updated_at).toLocaleDateString('zh-TW')}</p>
+  {(s.tuning||s.capo!==null)&&<p className="muted" style={{fontSize:12}}>調弦：{s.tuning||'標準調弦'} · Capo：{s.capo??0}</p>}
   {s.description&&<p>{s.description}</p>}
   <hr style={{borderColor:'var(--line)',margin:'24px 0'}}/>
   <p className="muted" style={{fontSize:12}}>目前版本：v{current?.version_number||1} · {current?.file_type?.toUpperCase()}</p>
