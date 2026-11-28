@@ -26,10 +26,16 @@ begin
   if to_regprocedure('public.restore_song_version(uuid,uuid)') is null then
     raise exception 'Missing restore_song_version RPC';
   end if;
+  if not exists(select 1 from information_schema.columns where table_schema='public' and table_name='profiles' and column_name='is_suspended') then
+    raise exception 'Missing profiles.is_suspended column';
+  end if;
   if not exists(select 1 from storage.buckets where id='guitar-sheets') then
     raise exception 'Missing guitar-sheets Storage bucket';
   end if;
-end $$;
+  if exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='sheets_owner_update') then
+    raise exception 'Storage file overwrite policy must be removed';
+  end if;
+end $;
 
 select
   b.id as bucket_id,
