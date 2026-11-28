@@ -1,6 +1,7 @@
 export const metadata={title:'使用說明與常見問題｜TABLO.',description:'TABLO. 吉他譜搜尋、投稿、收藏與版本管理說明。'};
 const faqs=[
- ['Google 登入為什麼可能失敗？','Google Provider 必須先由站長在 Supabase 啟用，並設定 Google Cloud OAuth Client ID、Client Secret 與回呼網址。設定步驟請參考專案的 docs/GOOGLE-OAUTH-SETUP.md。'],\n ['如何搜尋吉他譜？','在首頁輸入歌名或歌手，也可以用曲風、難度篩選，並依最新、最早或歌名排序。'],
+ ['Google 登入為什麼可能失敗？','Google Provider 必須先由站長在 Supabase 啟用，並設定 Google Cloud OAuth Client ID、Client Secret 與回呼網址。設定步驟請參考專案的 docs/GOOGLE-OAUTH-SETUP.md。'],
+ ['如何搜尋吉他譜？','在首頁輸入歌名或歌手，也可以用曲風、難度篩選，並依最新、最早或歌名排序。'],
  ['如何投稿？','註冊並登入後，前往「上傳樂譜」，可提交 PDF、PNG、JPG 或文字吉他譜。單一檔案上限 15MB，投稿會立即公開。'],
  ['如何更新已投稿的樂譜？','在會員中心的「我的作品」開啟編輯頁。更新檔案會建立新版本，舊版本仍會保留。'],
  ['如何收藏作品？','登入後在樂譜頁按「收藏樂譜」，即可在會員中心查看或取消收藏。'],
