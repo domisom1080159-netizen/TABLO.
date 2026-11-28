@@ -32,7 +32,7 @@
 - [ ] 設定正式網域、OAuth allowlist、HTTPS、備份與復原流程
 - [x] 管理後台可設定一般聯絡與著作權申訴 Email，並顯示於法律頁
 - [ ] 站長填入正式聯絡信箱，完成隱私政策、使用條款、著作權通知程序法律審閱
-- [x] GitHub Actions 的 npm audit、TypeScript、production build、公開路由 smoke tests 通過（run #407）
+- [x] GitHub Actions run #516 的 npm audit、TypeScript、production build、公開路由與受保護路由 smoke tests 全部通過（會員／管理員路由 307、未登入資料匯出 401）
 - [ ] Supabase Security Advisor 的 leaked-password warning 尚未解除
 - [x] 帳號刪除人工作業程序與資料庫 FK 清理規則文件化
 - [ ] 錯誤監控、事故處理與復原演練
