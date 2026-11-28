@@ -16,7 +16,7 @@ export default function Login() {
   }, []);
   const [showPassword, setShowPassword] = useState(false);
 
-  function friendlyError(error: string) {
+  function getSafeNext() {\n    const next = new URLSearchParams(window.location.search).get('next') || '/my';\n    return next.startsWith('/') && !next.startsWith('//') ? next : '/my';\n  }\n\n  function friendlyError(error: string) {
     const value = error.toLowerCase();
     if (value.includes('invalid login credentials')) return 'Email 或密碼不正確。請確認輸入內容，或使用忘記密碼重新設定。';
     if (value.includes('email not confirmed')) return '這個 Email 尚未完成驗證，請先到信箱收取驗證信。';
@@ -38,12 +38,12 @@ export default function Login() {
     try {
       const db = supabaseBrowser();
       const result = mode === 'signup'
-        ? await db.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${location.origin}/auth/callback?next=/my` } })
+        ? await db.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(getSafeNext())}` } })
         : await db.auth.signInWithPassword({ email: email.trim(), password });
       if (result.error) throw result.error;
       if (mode === 'signup') {
         setMessage(result.data.session ? '註冊成功，正在進入會員中心…' : '驗證信已寄出！請先開啟信箱完成驗證，再回來登入。');
-        if (result.data.session) { window.location.assign('/my'); }
+        if (result.data.session) { window.location.assign(getSafeNext()); }
       } else if (result.data.session) {
         window.location.assign('/my');
       } else {
@@ -59,7 +59,7 @@ export default function Login() {
     try {
       const { error } = await supabaseBrowser().auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: `${location.origin}/auth/callback?next=/my` },
+        options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(getSafeNext())}` },
       });
       if (error) throw error;
     } catch (error) {
