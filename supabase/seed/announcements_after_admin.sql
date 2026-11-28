@@ -19,4 +19,4 @@ begin
  E'【網站設定】管理員後台新增網站設定頁。\n\n【投稿控制】站長可以暫停或重新開放會員上傳新吉他譜，不影響既有作品瀏覽與下載。\n\n【管理後台】新增作品管理、檢舉管理、會員列表與公告管理入口。\n\n注意：需套用 Migration 0001 至 0008，並執行管理員公告 seed，才能完整啟用。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.4.0');
-end $;
+end $$;
