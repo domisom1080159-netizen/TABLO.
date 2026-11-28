@@ -1,6 +1,8 @@
 # TABLO.
 
-A guitar-sheet sharing archive built with Next.js 15, Supabase and Vercel.\n\nCurrent development build: `v1.12.0-test.1` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) for the prioritized product and acceptance checklist.
+A guitar-sheet sharing archive built with Next.js 15, Supabase and Vercel.
+
+Current development build: `v1.12.0-test.1` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) for the prioritized product and acceptance checklist.
 
 ## Local development
 1. Install Node.js 20 or later.
@@ -34,7 +36,11 @@ Apply migrations in order from `supabase/migrations` using the Supabase SQL Edit
 16. `0016_api_grants_and_private_admin_helper.sql`
 17. `0017_reports_rls_initplan_optimization.sql`
 18. `0018_member_favorites.sql`
-19. `0019_account_requests.sql`\n20. `0020_member_avatars.sql`\n21. `0021_admin_audit_logs.sql`\n\nThe public archive currently supports title/artist search, genre and difficulty filters, sorting and pagination. Legal information pages are test drafts and require owner/legal review and a published contact channel before launch.
+19. `0019_account_requests.sql`
+20. `0020_member_avatars.sql`
+21. `0021_admin_audit_logs.sql`
+
+The public archive currently supports title/artist search, genre and difficulty filters, sorting and pagination. Legal information pages are test drafts and require owner/legal review and a published contact channel before launch.
 
 Before opening registration, configure the single administrator account. After the intended owner has registered and verified their email, locate that user's UUID in Supabase Authentication > Users, then run this once in SQL Editor (replace the UUID):
 
