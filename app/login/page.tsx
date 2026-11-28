@@ -76,11 +76,17 @@ export default function Login() {
   async function forgotPassword() {
     if (!email.trim()) { setMessage('請先填入 Email，再點選忘記密碼。'); return; }
     setBusy(true); setMessage('');
-    const { error } = await supabaseBrowser().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${location.origin}/auth/reset-password`,
-    });
-    setMessage(error ? friendlyError(error.message) : '如果這個 Email 已註冊，系統會寄出密碼重設信，請檢查收件匣與垃圾郵件。');
-    setBusy(false);
+    try {
+      const { error } = await supabaseBrowser().auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${location.origin}/auth/reset-password`,
+      });
+      if (error) throw error;
+      setMessage('如果這個 Email 已註冊，系統會寄出密碼重設信，請檢查收件匣與垃圾郵件。');
+    } catch (error) {
+      setMessage(friendlyError(error instanceof Error ? error.message : '目前無法寄送重設信，請稍後再試。'));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return <div className="panel" style={{ maxWidth: 480, margin: '30px auto' }}>
