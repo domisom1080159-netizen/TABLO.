@@ -15,7 +15,8 @@ export default function Report() {
   async function send(event:React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if(busy)return;
-    const form=new FormData(event.currentTarget);
+    const formElement=event.currentTarget;
+    const form=new FormData(formElement);
     const reason=String(form.get('reason')||'');
     const details=String(form.get('details')||'').trim();
     if(!REASONS.includes(reason)){setMessage('請選擇有效的檢舉原因。');return;}
@@ -28,7 +29,7 @@ export default function Report() {
       const {error}=await db.from('reports').insert({song_id:id,reporter_id:user.id,reason,details});
       if(error)throw new Error(error.message);
       setMessage('檢舉已送出，感謝協助維護 TABLO.。');
-      event.currentTarget.reset();
+      formElement.reset();
     } catch(error) {
       setMessage(error instanceof Error?error.message:'檢舉送出失敗，請稍後再試。');
     } finally {setBusy(false);}
