@@ -40,6 +40,7 @@ Apply migrations in order from `supabase/migrations` using the Supabase SQL Edit
 20. `0020_member_avatars.sql`
 21. `0021_admin_audit_logs.sql`
 22. `0022_account_deletion_foreign_keys.sql`
+23. `0023_prevent_duplicate_open_reports.sql`
 
 The public archive currently supports title/artist search, genre and difficulty filters, sorting and pagination. Legal information pages are test drafts and require owner/legal review and a published contact channel before launch.
 
