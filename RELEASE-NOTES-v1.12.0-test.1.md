@@ -40,3 +40,5 @@
 - 新增 `docs/ACCOUNT-DELETION-PROCESS.md`，說明人工刪除前的檔案清理、管理員保護與驗證步驟。
 
 - 修正檢舉、作品編輯與管理員發布公告的非同步表單資料擷取，避免登入檢查等待後表單內容遺失。
+
+- 新增 `0023_prevent_duplicate_open_reports.sql`，同一會員對同一作品不能重複建立待處理中的檢舉。
