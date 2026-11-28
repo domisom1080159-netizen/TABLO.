@@ -92,7 +92,7 @@ begin
 
  insert into public.announcements(version,title,category,content,author_id,is_published)
  select 'v1.12.0-test.1','正式上架前整體功能補強與驗收','重要通知',
- E'【測試版本】目前開發版本統一標記為 v1.12.0-test.1，歷史 v1.x 公告保留不變。\\n\\n【探索體驗】新增曲風與難度篩選、排序及分頁。\\n\\n【上架準備】新增使用條款、隱私政策及著作權／下架說明草案。\\n\\n【後續驗收】持續補強投稿體驗、會員安全、管理流程、法律聯絡窗口、錯誤處理與自動化測試；此測試版尚非正式上線版本。',
+ E'【測試版本】目前開發版本統一標記為 v1.12.0-test.1，歷史 v1.x 公告保留不變。\\n\\n【探索體驗】新增曲風與難度篩選、排序及分頁。\\n\\n【投稿改善】新增防重複提交、欄位驗證、上傳錯誤處理及失敗檔案清理。\\n\\n【會員資料權利】會員可下載自己的 JSON 資料副本，也可提出帳號刪除申請，管理員可於後台追蹤處理狀態。\\n\\n【會員頭像】會員中心支援 PNG、JPG、WEBP 頭像上傳，限制 2MB 並使用獨立 Storage bucket 權限保護。\\n\\n【使用體驗】新增全站載入、錯誤與 404 狀態。\\n\\n【上架準備】新增使用條款、隱私政策、著作權／下架說明、sitemap 與 robots 規則。法律頁仍為草案，正式上線前需補上聯絡窗口並完成審閱。\\n\\n【後續驗收】仍需完成登入、Google OAuth、投稿、版本管理、檢舉及管理流程端到端測試。此測試版尚非正式上線版本。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.12.0-test.1');
 end $$;
