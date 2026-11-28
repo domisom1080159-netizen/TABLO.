@@ -1,7 +1,6 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { supabaseBrowser } from '@/lib/supabase';
 
 export default function FeedbackPage(){
  const [category,setCategory]=useState('功能建議');
@@ -10,13 +9,15 @@ export default function FeedbackPage(){
  const [message,setMessage]=useState('');
  const [busy,setBusy]=useState(false);
  const [status,setStatus]=useState('');
+ const [notice,setNotice]=useState<'sent'|'saved'|''>('');
  async function submit(e:FormEvent){
-  e.preventDefault();setBusy(true);setStatus('');
+  e.preventDefault();setBusy(true);setStatus('');setNotice('');
   try{
-   const db=supabaseBrowser();
-   const {error}=await db.from('feedback_messages').insert({category,name:name.trim()||null,email:email.trim()||null,message:message.trim()});
-   if(error)throw error;
-   setStatus('已成功送出！站長可以在管理後台的「回饋與建議」查看你的訊息。');
+   const response=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category,name:name.trim(),email:email.trim(),message:message.trim()})});
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||'目前無法送出，請稍後再試。');
+   setNotice(result.emailSent?'sent':'saved');
+   setStatus(result.emailSent?'已成功送出！站長已收到 Email 通知。':'已成功送出並安全保存！目前郵件通知尚未完成設定，站長仍可在管理後台查看。');
    setName('');setEmail('');setMessage('');
   }catch(err){setStatus(err instanceof Error?err.message:'目前無法送出，請稍後再試。');}
   finally{setBusy(false);}
@@ -32,7 +33,7 @@ export default function FeedbackPage(){
    <label htmlFor="feedback-email">聯絡 Email（選填）</label><input id="feedback-email" type="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} placeholder="若希望收到回覆，請留下 Email"/>
    <label htmlFor="feedback-message">內容</label><textarea id="feedback-message" required minLength={5} maxLength={4000} rows={7} value={message} onChange={e=>setMessage(e.target.value)} placeholder="告訴我們你的想法…"/>
    <p className="muted" style={{fontSize:11}}>請勿在訊息中提供密碼或其他敏感資訊。留下 Email 代表同意站長為回覆此訊息而使用該地址。</p>
-   <button className="btn" type="submit" disabled={busy}>{busy?'送出中…':'送出回饋'}</button>
+   <button className="btn" type="submit" disabled={busy}>{busy?'送出中，請稍候…':'送出回饋'}</button>
    {status&&<p role="status" aria-live="polite" style={{fontSize:13,marginTop:12}}>{status}</p>}
   </form>
  </section>;
