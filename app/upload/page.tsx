@@ -1,3 +1,102 @@
 'use client';
-import {useState} from 'react';import {supabaseBrowser} from '@/lib/supabase';import {useRouter} from 'next/navigation';
-export default function Upload(){const [f,setF]=useState<File|null>(null),[msg,setMsg]=useState('');const router=useRouter();const db=supabaseBrowser();async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setMsg('上傳中…');const {data:{user}}=await db.auth.getUser();if(!user){router.push('/login');return}const {data:uploadSetting}=await db.from('site_settings').select('value').eq('key','allow_uploads').maybeSingle();if(uploadSetting?.value===false){setMsg('站長目前暫停新作品投稿，請稍後再試。');return}const fd=new FormData(e.currentTarget);const title=String(fd.get('title')||'').trim(),type=String(fd.get('type'));if(!title){setMsg('請填寫歌曲名稱');return}if(!['pdf','image','text'].includes(type)){setMsg('請選擇有效的譜面類型');return}if(type!=='text'&&!f){setMsg('請選擇檔案');return}if(type==='text'&&!String(fd.get('text_content')||'').trim()){setMsg('請填寫文字吉他譜');return}let path:string|null=null;if(f&&type!=='text'){const ext=f.name.split('.').pop()?.toLowerCase()||'';const mimeOk=(type==='pdf'&&ext==='pdf'&&f.type==='application/pdf')||(type==='image'&&['png','jpg','jpeg'].includes(ext)&&['image/png','image/jpeg'].includes(f.type));if(!mimeOk||f.size===0||f.size>15*1024*1024){setMsg('僅接受 15MB 內且格式正確的 PDF、PNG、JPG');return}path=`${user.id}/${crypto.randomUUID()}.${ext}`;const up=await db.storage.from('guitar-sheets').upload(path,f);if(up.error){setMsg(up.error.message);return}}const {data:songId,error}=await db.rpc('create_song_with_first_version',{p_title:title,p_artist:String(fd.get('artist')||''),p_genre:String(fd.get('genre')||''),p_difficulty:String(fd.get('difficulty')||''),p_description:String(fd.get('description')||''),p_file_path:path,p_file_type:type,p_text_content:type==='text'?String(fd.get('text_content')||''):null});if(error||!songId){if(path)await db.storage.from('guitar-sheets').remove([path]);setMsg(error?.message||'建立作品失敗');return}router.push(`/songs/${songId}`)}return <div className="panel" style={{maxWidth:680,margin:'auto'}}><span className="tag">CONTRIBUTE</span><h1 className="serif" style={{fontSize:34}}>分享你的吉他譜</h1><form onSubmit={submit}><label>歌曲名稱 *</label><input name="title" required/><label>歌手 / 樂團</label><input name="artist"/><label>曲風</label><select name="genre"><option>流行</option><option>日韓</option><option>英文</option><option>搖滾</option><option>其他</option></select><label>難度</label><select name="difficulty"><option>初級</option><option>中級</option><option>進階</option></select><label>譜面類型</label><select name="type"><option value="pdf">PDF</option><option value="image">圖片</option><option value="text">文字吉他譜</option></select><label>檔案（PDF / PNG / JPG，15MB 以內）</label><input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={e=>setF(e.target.files?.[0]||null)}/><label>文字吉他譜（文字格式使用）</label><textarea name="text_content" rows={7}/><label>備註</label><textarea name="description" rows={3}/><p className="muted" style={{fontSize:12}}>提交即代表你確認具有分享該內容的權利。作品將立即公開。</p><button className="btn" type="submit">發布吉他譜</button><p className="muted" style={{fontSize:12}}>{msg}</p></form></div>}
+
+import { useState } from 'react';
+import { supabaseBrowser } from '@/lib/supabase';
+import { useRouter } from 'next/navigation';
+
+const MAX_FILE_SIZE = 15 * 1024 * 1024;
+
+export default function Upload() {
+  const [file, setFile] = useState<File | null>(null);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setMessage('正在檢查資料…');
+    let uploadedPath: string | null = null;
+    try {
+      const db = supabaseBrowser();
+      const { data: { user } } = await db.auth.getUser();
+      if (!user) { router.push('/login'); return; }
+
+      const { data: setting, error: settingError } = await db.from('site_settings').select('value').eq('key', 'allow_uploads').maybeSingle();
+      if (settingError) throw new Error('無法確認投稿狀態，請稍後再試。');
+      if (setting?.value === false) throw new Error('站長目前暫停新作品投稿，請稍後再試。');
+
+      const form = new FormData(event.currentTarget);
+      const title = String(form.get('title') || '').trim();
+      const type = String(form.get('type') || '');
+      const textContent = String(form.get('text_content') || '').trim();
+      if (!title) throw new Error('請填寫歌曲名稱。');
+      if (title.length > 150) throw new Error('歌曲名稱不可超過 150 個字元。');
+      if (!['pdf', 'image', 'text'].includes(type)) throw new Error('請選擇有效的譜面類型。');
+      if (type === 'text' && !textContent) throw new Error('請填寫文字吉他譜。');
+      if (type !== 'text' && !file) throw new Error('請選擇 PDF 或圖片檔案。');
+
+      if (type !== 'text' && file) {
+        const ext = file.name.split('.').pop()?.toLowerCase() || '';
+        const valid = (type === 'pdf' && ext === 'pdf' && file.type === 'application/pdf')
+          || (type === 'image' && ['png', 'jpg', 'jpeg'].includes(ext) && ['image/png', 'image/jpeg'].includes(file.type));
+        if (!valid) throw new Error('檔案格式與選擇的譜面類型不符。');
+        if (file.size <= 0 || file.size > MAX_FILE_SIZE) throw new Error('檔案必須大於 0 且不可超過 15MB。');
+        uploadedPath = `${user.id}/${crypto.randomUUID()}.${ext}`;
+        setMessage('正在上傳檔案…');
+        const uploadResult = await db.storage.from('guitar-sheets').upload(uploadedPath, file, { cacheControl: '3600', upsert: false });
+        if (uploadResult.error) throw new Error(`檔案上傳失敗：${uploadResult.error.message}`);
+      }
+
+      setMessage('正在建立公開作品…');
+      const { data: songId, error } = await db.rpc('create_song_with_first_version', {
+        p_title: title,
+        p_artist: String(form.get('artist') || '').trim(),
+        p_genre: String(form.get('genre') || '').trim(),
+        p_difficulty: String(form.get('difficulty') || ''),
+        p_description: String(form.get('description') || '').trim(),
+        p_file_path: uploadedPath,
+        p_file_type: type,
+        p_text_content: type === 'text' ? textContent : null,
+      });
+      if (error || !songId) throw new Error(error?.message || '建立作品失敗，請稍後重試。');
+      uploadedPath = null;
+      router.push(`/songs/${songId}`);
+      router.refresh();
+    } catch (error) {
+      if (uploadedPath) await supabaseBrowser().storage.from('guitar-sheets').remove([uploadedPath]).catch(() => undefined);
+      setMessage(error instanceof Error ? error.message : '發生未知錯誤，請稍後再試。');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div className="panel" style={{ maxWidth: 680, margin: 'auto' }}>
+    <span className="tag">CONTRIBUTE</span>
+    <h1 className="serif" style={{ fontSize: 34 }}>分享你的吉他譜</h1>
+    <p className="muted" style={{ fontSize: 13 }}>投稿後會立即公開。請確認你有權分享檔案或文字內容。</p>
+    <form onSubmit={submit}>
+      <label htmlFor="upload-title">歌曲名稱 *</label>
+      <input id="upload-title" name="title" required maxLength={150} />
+      <label htmlFor="upload-artist">歌手 / 樂團</label>
+      <input id="upload-artist" name="artist" maxLength={150} />
+      <label htmlFor="upload-genre">曲風</label>
+      <select id="upload-genre" name="genre"><option>流行</option><option>日韓</option><option>英文</option><option>搖滾</option><option>其他</option></select>
+      <label htmlFor="upload-difficulty">難度</label>
+      <select id="upload-difficulty" name="difficulty"><option>初級</option><option>中級</option><option>進階</option></select>
+      <label htmlFor="upload-type">譜面類型</label>
+      <select id="upload-type" name="type" onChange={() => setFile(null)}><option value="pdf">PDF</option><option value="image">圖片</option><option value="text">文字吉他譜</option></select>
+      <label htmlFor="upload-file">檔案（PDF / PNG / JPG，15MB 以內）</label>
+      <input id="upload-file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" disabled={busy} onChange={event => setFile(event.target.files?.[0] || null)} />
+      {file && <p className="muted" style={{ fontSize: 12 }}>已選擇：{file.name} · {(file.size / 1024 / 1024).toFixed(2)} MB</p>}
+      <label htmlFor="upload-text">文字吉他譜（選擇文字格式時必填）</label>
+      <textarea id="upload-text" name="text_content" rows={8} placeholder={'E|---0---|\nB|---1---|\nG|---0---|'} />
+      <label htmlFor="upload-description">備註</label>
+      <textarea id="upload-description" name="description" rows={3} maxLength={2000} />
+      <p className="muted" style={{ fontSize: 12 }}>發布前請再次確認譜面正確、檔案可正常開啟，且你具有分享權利。作品提交後將立即公開。</p>
+      <button className="btn" type="submit" disabled={busy}>{busy ? '處理中…請勿關閉頁面' : '發布吉他譜'}</button>
+      <p className="muted" role="status" aria-live="polite" style={{ fontSize: 12 }}>{message}</p>
+    </form>
+  </div>;
+}
