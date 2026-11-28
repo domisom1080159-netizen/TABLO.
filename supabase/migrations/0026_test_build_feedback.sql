@@ -32,3 +32,16 @@ create policy feedback_admin_read on public.feedback_messages
 revoke all on public.feedback_messages from public;
 grant insert on public.feedback_messages to anon, authenticated;
 grant select on public.feedback_messages to authenticated;
+
+-- Publish the current test release note using the already configured site owner.
+insert into public.announcements(version,title,category,content,author_id,is_published)
+select 'v1.12.0-test.4',
+       '測試樂譜閱讀器、收藏體驗與回饋收件匣',
+       '新功能',
+       E'【測試樂譜】新增 TABLO. 原創練習譜頁面，供測試閱讀器操作。\n\n【閱讀器】新增放大、縮小、重設縮放與另存樂譜；正式作品頁共用同一閱讀器，收藏功能保留。\n\n【回饋與建議】新增公開回饋表單，支援功能建議、錯誤回報、樂譜問題與合作洽詢；管理員可於後台收件匣查看並透過 Email 回覆。\n\n【版本標記】歷史公告版本統一加上 TEST 標記，明確表示目前均屬測試版本。\n\n【注意】回饋資料會安全儲存於資料庫；自動寄送通知信需另行設定郵件服務。此版本尚非正式上線。',
+       user_id,true
+from public.user_roles
+where role='admin'
+order by created_at
+limit 1
+and not exists(select 1 from public.announcements where version='v1.12.0-test.4');
