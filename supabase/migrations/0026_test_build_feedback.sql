@@ -42,6 +42,6 @@ select 'v1.12.0-test.4',
        user_id,true
 from public.user_roles
 where role='admin'
+  and not exists(select 1 from public.announcements where version='v1.12.0-test.4')
 order by created_at
-limit 1
-and not exists(select 1 from public.announcements where version='v1.12.0-test.4');
+limit 1;
