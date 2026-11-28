@@ -125,3 +125,7 @@ where version='v1.12.0-test.1' and position('【帳號刪除流程】' in conten
 update public.announcements
 set content=content||E'\\n\\n【表單穩定性】修正檢舉、作品編輯與管理員發布公告的非同步表單資料擷取，避免登入檢查等待後表單內容遺失。'
 where version='v1.12.0-test.1' and position('【表單穩定性】' in content)=0;
+
+update public.announcements
+set content=content||E'\\n\\n【檢舉防重複】新增資料庫唯一索引，避免同一會員對同一作品重複建立待處理中的檢舉。'
+where version='v1.12.0-test.1' and position('【檢舉防重複】' in content)=0;
