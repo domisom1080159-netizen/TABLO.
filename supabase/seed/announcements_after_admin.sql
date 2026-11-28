@@ -39,4 +39,18 @@ begin
  E'【安全性】限制一般訪客直接呼叫新會員初始化函式，降低不必要的資料庫 RPC 暴露。\n\n【效能】為公告作者、檢舉人、檢舉作品、網站設定更新者、版本建立者與作品目前版本等外鍵新增索引。\n\n【探索體驗】首頁新增歌名與歌手搜尋，支援快速篩選公開吉他譜。\n\n【部署檢查】完成 Vercel Preview 建置與資料庫安全檢查；Google OAuth 與首位管理員仍需完成設定。',
  v_admin,true
  where not exists(select 1 from public.announcements where version='v1.8.0');
+
+ insert into public.announcements(version,title,category,content,author_id,is_published)
+ select 'v1.9.0','五款主題與三端響應式介面','新功能',
+ E'【主題切換】新增奶油紙感、午夜黑膠、海岸藍調、暮色紫霧與抹茶森林五款網站主題，選擇會保存在目前瀏覽器。
+
+【手機介面】新增可收合導覽選單、適合觸控的按鈕尺寸與窄螢幕版面。
+
+【平板介面】針對 768–1100px 螢幕調整導覽間距、內容寬度與卡片留白。
+
+【桌面介面】擴大內容最大寬度，統一卡片、表單與閱讀區域的視覺層級。
+
+【無障礙】補上鍵盤焦點樣式、導覽選單狀態與減少動態效果偏好支援。',
+ v_admin,true
+ where not exists(select 1 from public.announcements where version='v1.9.0');
 end $;
