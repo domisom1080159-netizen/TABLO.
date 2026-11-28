@@ -2,7 +2,7 @@
 
 A guitar-sheet sharing archive built with Next.js 15, Supabase and Vercel.
 
-Current development build: `v1.12.0-test.1` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) for the prioritized product and acceptance checklist.
+Current development build: `v1.12.0-test.1` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) and [Google OAuth setup](./docs/GOOGLE-OAUTH-SETUP.md) for the prioritized product and acceptance checklist.
 
 ## Local development
 1. Install Node.js 20 or later.
