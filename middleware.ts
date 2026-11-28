@@ -20,6 +20,20 @@ export async function middleware(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return response;
 
+  const loginRedirect = () => {
+    const destination = request.nextUrl.clone();
+    destination.pathname = '/login';
+    destination.searchParams.set('next', path + request.nextUrl.search);
+    return NextResponse.redirect(destination);
+  };
+
+  // Anonymous requests can be redirected without a network call; cookies are still
+  // cryptographically verified below before granting access.
+  const hasAuthCookie = request.cookies.getAll().some(({ name }) =>
+    name.startsWith('sb-') && name.includes('-auth-token'),
+  );
+  if (!hasAuthCookie) return loginRedirect();
+
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll() {
@@ -39,12 +53,7 @@ export async function middleware(request: NextRequest) {
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;
 
-  if ((error || !claims?.sub)) {
-    const destination = request.nextUrl.clone();
-    destination.pathname = '/login';
-    destination.searchParams.set('next', path + request.nextUrl.search);
-    return NextResponse.redirect(destination);
-  }
+  if (error || !claims?.sub) return loginRedirect();
 
   return response;
 }
