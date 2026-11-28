@@ -34,6 +34,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   const links = [
     ['探索', '/'],
+    ['聊天室', '/#lounge'],
     ['更新公告', '/updates'],
     ['測試樂譜', '/test-sheet'],
     ['回饋與建議', '/feedback'],
@@ -66,7 +67,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </label>
         </div>
       </header>
-      <div role="status" className="test-build-banner" style={{textAlign:"center",padding:"7px 12px",fontSize:11,letterSpacing:".12em",background:"var(--panel)",borderBottom:"1px solid var(--line)"}}>TEST BUILD · v1.12.0-test.6 · 功能驗證中，尚非正式版</div>
+      <div role="status" className="test-build-banner" style={{textAlign:"center",padding:"7px 12px",fontSize:11,letterSpacing:".12em",background:"var(--panel)",borderBottom:"1px solid var(--line)"}}>TEST BUILD · v1.12.0-test.7 · 功能驗證中，尚非正式版</div>
       <main className="wrap site-main">{children}</main>
       <Link href="/feedback" className="feedback-float" aria-label="提供回饋與建議"><span aria-hidden="true">✳</span><span>回饋與建議</span></Link>
       <footer className="site-footer wrap">

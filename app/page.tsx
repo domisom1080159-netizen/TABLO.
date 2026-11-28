@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
+import HomeChat from '@/components/home-chat';
 
 export const revalidate = 0;
 const PAGE_SIZE = 24;
@@ -57,6 +58,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{q?:stri
       {songs.length?<><div className="gridcards">{songs.map(song=><Link className="panel" href={`/songs/${song.id}`} key={song.id}><span className="tag">{song.genre||'未分類'} · {song.difficulty||'難度未設定'}</span><h3 style={{margin:'14px 0 5px'}}>{song.title}</h3><div className="muted" style={{fontSize:13}}>{song.artist||'未知歌手'}</div><div className="muted" style={{fontSize:11,marginTop:18}}>查看樂譜 →</div></Link>)}</div>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,marginTop:18}}><span className="muted" style={{fontSize:12}}>第 {params.page} / {pages} 頁 · 每頁 {PAGE_SIZE} 份</span><div style={{display:'flex',gap:8}}>{params.page>1&&<Link className="btn secondary" href={pageHref(filters,params.page-1)}>上一頁</Link>}{params.page<pages&&<Link className="btn" href={pageHref(filters,params.page+1)}>下一頁</Link>}</div></div></>:<div className="panel muted">{params.q||params.genre||params.difficulty?'找不到符合條件的樂譜，試試調整搜尋或篩選條件。':'目前還沒有公開吉他譜。成為第一位分享者吧！'}</div>}
     </section>
+    <HomeChat />
     <section><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12}}><div><div className="muted" style={{fontSize:11,letterSpacing:'.18em'}}>WHAT'S NEW</div><h2 className="serif" style={{fontSize:30,margin:'5px 0 18px'}}>版本更新公告</h2></div><Link href="/updates" style={{fontSize:13,textDecoration:'underline'}}>查看全部 →</Link></div>
       {updates.length?<div className="gridcards">{updates.map((u:any)=><Link className="panel" href="/updates" key={u.id}><span className="tag">{u.version} · {u.category}</span><h3>{u.title}</h3><div className="muted" style={{fontSize:12}}>{new Date(u.published_at).toLocaleDateString('zh-TW')}</div></Link>)}</div>:<div className="panel muted">網站更新公告將會顯示在這裡。</div>}
     </section>
