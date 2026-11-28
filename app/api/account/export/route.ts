@@ -26,10 +26,12 @@ export async function GET() {
 
   const songs=songsResult.data||[];
   const songIds=songs.map(song=>song.id);
-  const versionsResult=songIds.length
-    ? await db.from('song_versions').select('id,song_id,version_number,file_type,text_content,change_note,created_at').in('song_id',songIds).order('created_at',{ascending:false})
-    : {data:[],error:null};
-  if(versionsResult.error)return NextResponse.json({error:'樂譜版本資料暫時無法匯出，請稍後再試。'},{status:500,headers:privateHeaders});
+  let versions: {id:string;song_id:string;version_number:number;file_type:string;text_content:string|null;change_note:string|null;created_at:string}[]=[];
+  if(songIds.length) {
+    const versionResult=await db.from('song_versions').select('id,song_id,version_number,file_type,text_content,change_note,created_at').in('song_id',songIds).order('created_at',{ascending:false});
+    if(versionResult.error)return NextResponse.json({error:'樂譜版本資料暫時無法匯出，請稍後再試。'},{status:500,headers:privateHeaders});
+    versions=versionResult.data||[];
+  }
 
   const payload={
     export_format:'TABLO account data export v1',
