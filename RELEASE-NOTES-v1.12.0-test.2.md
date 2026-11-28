@@ -5,6 +5,7 @@
 ## Changes in test.2
 - Password reset request now handles network/API errors and always releases the busy state.
 - Password update page handles expired/used reset sessions with a clear recovery message and always releases the busy state.
+- Middleware now checks protected paths before contacting Supabase, avoiding unnecessary Auth network calls for public pages while preserving member/admin route guards.
 - CI public-route smoke tests now include `/auth/reset-password`.
 - Version number updated to `1.12.0-test.2`.
 
