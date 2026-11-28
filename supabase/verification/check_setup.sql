@@ -1,4 +1,4 @@
--- Run in Supabase SQL Editor after applying migrations 0001-0008.
+-- Run in Supabase SQL Editor after applying migrations 0001-0014.
 do $$
 declare
   required_table text;
@@ -35,7 +35,7 @@ begin
   if exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='sheets_owner_update') then
     raise exception 'Storage file overwrite policy must be removed';
   end if;
-end $;
+end $$;
 
 select
   b.id as bucket_id,
