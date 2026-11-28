@@ -30,7 +30,8 @@
 - [ ] Supabase Auth 啟用 leaked-password protection；確認 Email SMTP／寄送限制
 - [ ] 設定正式網域、OAuth allowlist、HTTPS、備份與復原流程
 - [ ] 完成隱私政策、使用條款、著作權通知程序及可用聯絡窗口的法律審閱
-- [x] GitHub Actions 的 npm audit、TypeScript、production build、公開路由 smoke tests 通過（run #407）\n- [ ] Supabase Security Advisor 的 leaked-password warning 尚未解除
+- [x] GitHub Actions 的 npm audit、TypeScript、production build、公開路由 smoke tests 通過（run #407）
+- [ ] Supabase Security Advisor 的 leaked-password warning 尚未解除
 - [ ] 監控錯誤、事故處理與資料刪除流程
 - [x] 管理員對作品、檢舉、公告、網站設定、會員資料與資料權利申請的稽核紀錄
 
