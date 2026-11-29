@@ -34,7 +34,7 @@ export default async function Song({params}:{params:Promise<{id:string}>}){
   {s.source_type!=='external'&&<p className="muted" style={{fontSize:12}}>目前版本：v{current?.version_number||1} · {current?.file_type?.toUpperCase()}</p>}
   <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}>{s.source_type!=='external'&&currentUrl&&<a className="btn" href={currentUrl} target="_blank" rel="noreferrer">{current?.file_type==='pdf'?'開啟 PDF':current?.file_type==='image'?'查看原始圖片':'查看文字譜'}</a>}<FavoriteButton songId={s.id}/></div>
   {s.source_type!=='external'&&<SheetViewer title={s.title} fileType={current?.file_type} fileExtension={current?.file_extension} url={currentUrl} textContent={current?.text_content} downloadName={s.title+'.'+(current?.file_extension||(current?.file_type==='pdf'?'pdf':current?.file_type==='image'?'img':'txt'))}/>}
-  <div style={{display:'flex',gap:14,marginTop:24,fontSize:13}}><a href={`/songs/${s.id}/edit`} style={{textDecoration:'underline'}}>編輯 / 更新作品</a><a href={`/report/${s.id}`} style={{textDecoration:'underline'}}>檢舉此作品</a></div>
+  <div style={{display:'flex',gap:14,marginTop:24,fontSize:13}}>{s.source_type!=='external'&&<a href={`/songs/${s.id}/edit`} style={{textDecoration:'underline'}}>編輯 / 更新作品</a>}<a href={`/report/${s.id}`} style={{textDecoration:'underline'}}>檢舉此作品</a></div>
   <VersionHistory songId={s.id} ownerId={s.uploader_id} versions={history}/>
  </article>;
 }
