@@ -30,13 +30,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: '請檢查檢舉資料。' }, { status: 400 });
     }
 
-    const { data: report, error } = await supabase.from('chat_reports').insert({
+    const { error } = await supabase.from('chat_reports').insert({
       message_id: messageId,
       reporter_user_id: user.id,
       reason,
       details: details || null,
       status: 'pending',
-    }).select('id,created_at').single();
+    });
     if (error) {
       if (error.code === '23505') return NextResponse.json({ error: '你已經檢舉過這則留言，管理員會進行審核。' }, { status: 409 });
       if (error.code === '42501') return NextResponse.json({ error: '這則留言目前無法檢舉。' }, { status: 403 });
@@ -57,12 +57,11 @@ export async function POST(request: Request) {
           subject: 'TABLO. Lounge 收到新的留言檢舉',
           text: [
             'TABLO. Lounge 收到新的會員檢舉。',
-            `檢舉編號：${report.id}`,
             `留言 ID：${messageId}`,
             `檢舉人：${user.email || user.id}`,
             `原因：${reason}`,
             `補充說明：${details || '無'}`,
-            `時間：${report.created_at}`,
+            `時間：${new Date().toISOString()}`,
             '',
             '請登入 TABLO. 管理後台 → Lounge 留言管理，進行人工審核。',
           ].join('\n'),
