@@ -48,6 +48,7 @@ export async function POST(request: Request) {
     const to = process.env.TABLO_FEEDBACK_TO_EMAIL;
     const from = process.env.TABLO_FEEDBACK_FROM_EMAIL;
     if (apiKey && to && from) {
+      try {
       const mail = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -69,6 +70,7 @@ export async function POST(request: Request) {
       });
       emailSent = mail.ok;
       if (!mail.ok) console.error('Lounge report email failed:', await mail.text());
+      } catch (mailError) { console.error('Lounge report email request failed:', mailError); }
     } else {
       console.error('Lounge report saved but email environment variables are missing.');
     }
