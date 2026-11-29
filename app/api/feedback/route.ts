@@ -22,9 +22,9 @@ export async function POST(request: Request) {
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !anonKey) throw new Error('回饋服務尚未完成設定。');
     const supabase = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data, error } = await supabase.from('feedback_messages').insert({
+    const { error } = await supabase.from('feedback_messages').insert({
       category, name: name || null, email: email || null, message,
-    }).select('id,created_at').single();
+    });
     if (error) throw error;
 
     let emailSent = false;
@@ -40,10 +40,10 @@ export async function POST(request: Request) {
           text: [
             'TABLO. 收到一則新的回饋。',
             `類型：${category}`, `稱呼：${name || '未提供'}`,
-            `聯絡 Email：${email || '未提供'}`, `時間：${data.created_at}`,
+            `聯絡 Email：${email || '未提供'}`, `時間：${new Date().toISOString()}`,
             '', '回饋內容：', message,
             '', '請登入 TABLO. 管理後台查看完整收件匣。',
-          ].join('\\n'),
+          ].join('\n'),
         }),
       });
       emailSent = mail.ok;
