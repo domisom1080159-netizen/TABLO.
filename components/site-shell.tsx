@@ -50,7 +50,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem('tablo-theme', theme);
-  }, [theme, mode]);
+  }, [theme]);
 
   const links = [
     ['探索', '/'],
