@@ -16,5 +16,5 @@ export default async function AdminLounge() {
   const {data:reportedMessages}=messageIds.length?await db.from('chat_messages').select('id,nickname,content').in('id',messageIds):{data:[]};
   const messageMap=new Map((reportedMessages||[]).map((message:any)=>[message.id,message]));
   const reports=(reportData||[]).map((report:any)=>({ ...report, message_nickname:(messageMap.get(report.message_id) as any)?.nickname||'未知會員', message_content:(messageMap.get(report.message_id) as any)?.content||'留言已不存在' }));
-  return <section><span className="tag">ADMIN / COMMUNITY</span><h1 className="serif" style={{fontSize:40}}>Lounge 留言管理</h1><p className="muted">先簡單審核留言再公開；會員檢舉由管理員人工判斷，不會自動處分。</p>{error||reportError?<div className="panel">無法載入留言或檢舉：{error?.message||reportError?.message}。請確認資料庫 migration 已套用。</div>:<LoungeModeration initial={(data||[]) as any} initialReports={reports as any}/>}</section>;
+  return <section><span className="tag">ADMIN / COMMUNITY</span><h1 className="serif" style={{fontSize:40}}>Lounge 留言管理</h1><p className="muted">留言發布後立即公開；會員檢舉會寄送通知，請管理員人工審核後決定是否全站隱藏。</p>{error||reportError?<div className="panel">無法載入留言或檢舉：{error?.message||reportError?.message}。請確認資料庫 migration 已套用。</div>:<LoungeModeration initial={(data||[]) as any} initialReports={reports as any}/>}</section>;
 }
