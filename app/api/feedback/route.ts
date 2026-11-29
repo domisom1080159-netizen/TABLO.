@@ -32,6 +32,7 @@ export async function POST(request: Request) {
     const to = process.env.TABLO_FEEDBACK_TO_EMAIL;
     const from = process.env.TABLO_FEEDBACK_FROM_EMAIL;
     if (apiKey && to && from) {
+      try {
       const mail = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -47,6 +48,8 @@ export async function POST(request: Request) {
         }),
       });
       emailSent = mail.ok;
+      if (!mail.ok) console.error('Feedback email failed:', await mail.text());
+      } catch (mailError) { console.error('Feedback email request failed:', mailError); }
     }
     return NextResponse.json({ ok: true, emailSent });
   } catch (error) {
