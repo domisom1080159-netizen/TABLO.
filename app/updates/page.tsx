@@ -1,9 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 export const revalidate = 0;
-const currentVersion = 'v1.12.0-test.12';
+const currentVersion = 'v1.12.0-test.13';
 const fallback = [
 {id:'pdf',version:currentVersion,title:'樂譜下載支援 PDF 優先',category:'改善',published_at:'2026-11-29',content:'樂譜頁面會清楚標示 PDF 檔案，方便閱讀、列印與分享。PNG／JPG 圖片維持原始格式下載，文字譜也可保留為 TXT 檔。'},
-{id:'lounge',version:currentVersion,title:'首頁新增 TABLO. Lounge 聊天室',category:'新功能',published_at:'2026-11-29',content:'會員可以使用自己的暱稱立即發布留言。其他會員可檢舉不妥內容並先對自己隱藏，管理員收到通知後會進行人工審核。'},
+{id:'lounge',version:currentVersion,title:'首頁新增 TABLO. Lounge 聊天室',category:'新功能',published_at:'2026-11-29',content:'會員可以使用自己的暱稱立即發布留言。其他會員可檢舉不妥內容；留言會標示「待人工審核」，管理員收到通知後會進行人工審核。'},
 {id:'feedback',version:currentVersion,title:'回饋與建議更容易使用',category:'改善',published_at:'2026-11-29',content:'新增固定的回饋入口與清楚的送出狀態，讓你更容易回報問題或提出想法。'}
 ];
 export default async function Updates(){
