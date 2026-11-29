@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase';
 
-type ChatMessage = { id: string; user_id: string; nickname: string; content: string; status: 'pending'|'approved'; created_at: string };
+type ChatMessage = { id: string; user_id: string; nickname: string; content: string; status: 'pending'|'approved'; reported_at: string|null; created_at: string };
 const reportReasons = [
   ['spam','垃圾訊息或廣告'],['harassment','騷擾或人身攻擊'],['hate','仇恨或歧視言論'],
   ['privacy','洩漏個人資料'],['copyright','侵害著作權'],['other','其他原因'],
@@ -23,11 +23,10 @@ export default function HomeChat() {
   const [reportReason,setReportReason]=useState('spam');
   const [reportDetails,setReportDetails]=useState('');
   const [reportBusy,setReportBusy]=useState(false);
-  const [hiddenIds,setHiddenIds]=useState<string[]>([]);
 
   const loadMessages=useCallback(async()=>{
     const db=supabaseBrowser();
-    const {data}=await db.from('chat_messages').select('id,user_id,nickname,content,status,created_at')
+    const {data}=await db.from('chat_messages').select('id,user_id,nickname,content,status,reported_at,created_at')
       .in('status',['pending','approved']).order('created_at',{ascending:false}).limit(30);
     setMessages((data||[]) as ChatMessage[]);setLoading(false);
   },[]);
@@ -67,15 +66,14 @@ export default function HomeChat() {
         body:JSON.stringify({messageId:message.id,reason:reportReason,details:reportDetails.trim()})});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'檢舉送出失敗。');
-      setHiddenIds(current=>[...current,message.id]);
-      setNotice(result.emailSent?'已將這則留言從你的畫面隱藏，並已寄 Email 通知管理員人工審核。':'已將這則留言從你的畫面隱藏，檢舉已保存；但 Email 通知未成功，管理員仍可在後台查看。');
+      setNotice(result.emailSent?'檢舉已送出！這則留言已標示「待人工審核」，並已 Email 通知管理員。':'檢舉已保存！這則留言已標示「待人工審核」；但 Email 通知未成功，管理員仍可在後台查看。');
+      await loadMessages();
       setReportingId('');setReportDetails('');
     }catch(error){setNotice(error instanceof Error?error.message:'檢舉送出失敗，請稍後再試。');}
     setReportBusy(false);
   }
 
-  const visibleMessages=messages.filter(message=>!hiddenIds.includes(message.id));
-  return <section id="lounge" style={{display:'grid',gap:16}}>
+    return <section id="lounge" style={{display:'grid',gap:16}}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'end',gap:12,flexWrap:'wrap'}}>
       <div><div className="muted" style={{fontSize:11,letterSpacing:'.18em'}}>THE COMMUNITY</div><h2 className="serif" style={{fontSize:32,margin:'5px 0 4px'}}>TABLO. Lounge</h2><p className="muted" style={{margin:0,fontSize:13}}>聊聊正在練的歌、交流吉他心得，認識同樣喜歡音樂的人。</p></div>
       <span className="tag">即時公開 · 會員發言</span>
@@ -91,25 +89,25 @@ export default function HomeChat() {
       {notice&&<p role="status" aria-live="polite" className="muted" style={{margin:0,fontSize:12}}>{notice}</p>}
       <div style={{borderTop:'1px solid var(--line)',paddingTop:14}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}><strong style={{fontSize:13}}>最近的聊天</strong><span className="muted" style={{fontSize:11}}>最新 30 則公開留言</span></div>
-        {loading?<div className="muted" style={{fontSize:13}}>正在載入聊天室…</div>:visibleMessages.length?<div style={{display:'grid',gap:15}}>
-          {visibleMessages.map(message=><article key={message.id} style={{display:'grid',gridTemplateColumns:'36px 1fr',gap:10,paddingBottom:12,borderBottom:'1px solid var(--line)'}}>
+        {loading?<div className="muted" style={{fontSize:13}}>正在載入聊天室…</div>:messages.length?<div style={{display:'grid',gap:15}}>
+          {messages.map(message=><article key={message.id} style={{display:'grid',gridTemplateColumns:'36px 1fr',gap:10,paddingBottom:12,borderBottom:'1px solid var(--line)'}}>
             <div aria-hidden="true" style={{width:36,height:36,display:'grid',placeItems:'center',borderRadius:'50%',background:'var(--accent-soft)'}}>♪</div>
             <div>
-              <div style={{display:'flex',alignItems:'baseline',gap:9,flexWrap:'wrap'}}><strong style={{fontSize:13}}>{message.nickname}</strong><span className="muted" style={{fontSize:10}}>{new Date(message.created_at).toLocaleString('zh-TW')}</span><span className="tag" style={{fontSize:9,padding:'3px 6px'}}>{message.status==='approved'?'已通過人工審核':'尚未人工審核'}</span></div>
+              <div style={{display:'flex',alignItems:'baseline',gap:9,flexWrap:'wrap'}}><strong style={{fontSize:13}}>{message.nickname}</strong><span className="muted" style={{fontSize:10}}>{new Date(message.created_at).toLocaleString('zh-TW')}</span><span className="tag" style={{fontSize:9,padding:'3px 6px'}}>{message.reported_at?'待人工審核':message.status==='approved'?'已通過人工審核':'尚未人工審核'}</span></div>
               <p style={{whiteSpace:'pre-wrap',lineHeight:1.7,margin:'4px 0 0',fontSize:13}}>{message.content}</p>
               {signedIn&&currentUserId!==message.user_id&&<div style={{marginTop:7}}>
                 {reportingId===message.id?<form onSubmit={e=>submitReport(e,message)} style={{display:'grid',gap:7,maxWidth:440,padding:10,border:'1px solid var(--line)',borderRadius:6}}>
-                  <label htmlFor={'report-reason-'+message.id}>檢舉原因（送出後會先從你的畫面隱藏）</label>
+                  <label htmlFor={'report-reason-'+message.id}>檢舉原因</label>
                   <select id={'report-reason-'+message.id} value={reportReason} onChange={e=>setReportReason(e.target.value)}>{reportReasons.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
                   <textarea rows={2} maxLength={800} value={reportDetails} onChange={e=>setReportDetails(e.target.value)} placeholder="補充說明（選填）"/>
-                  <div style={{display:'flex',gap:7,flexWrap:'wrap'}}><button className="btn" type="submit" disabled={reportBusy}>{reportBusy?'送出中…':'隱藏並通知管理員'}</button><button className="btn secondary" type="button" onClick={()=>setReportingId('')}>取消</button></div>
-                </form>:<button type="button" className="btn secondary" style={{minHeight:30,padding:'4px 9px',fontSize:10}} onClick={()=>{setReportingId(message.id);setReportReason('spam');setReportDetails('');}}>檢舉／隱藏留言</button>}
+                  <div style={{display:'flex',gap:7,flexWrap:'wrap'}}><button className="btn" type="submit" disabled={reportBusy}>{reportBusy?'送出中…':'檢舉並通知管理員'}</button><button className="btn secondary" type="button" onClick={()=>setReportingId('')}>取消</button></div>
+                </form>:<button type="button" className="btn secondary" style={{minHeight:30,padding:'4px 9px',fontSize:10}} onClick={()=>{setReportingId(message.id);setReportReason('spam');setReportDetails('');}}>檢舉留言</button>}
               </div>}
             </div>
           </article>)}
         </div>:<div className="muted" style={{fontSize:13}}>聊天室還很安靜，成為第一位留言的人吧！</div>}
       </div>
     </div>
-    <p className="muted" style={{fontSize:11,margin:0}}>檢舉後留言只會先對你隱藏；管理員收到通知後人工審核，確認違規才會對所有人隱藏。</p>
+    <p className="muted" style={{fontSize:11,margin:0}}>留言遭檢舉後會標示「待人工審核」，仍維持公開；管理員收到通知後人工審核，確認違規才會對所有人隱藏。</p>
   </section>;
 }
