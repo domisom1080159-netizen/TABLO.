@@ -123,21 +123,6 @@ img, video, iframe { max-width: 100%; }
   --hero-mark: rgba(91, 105, 79, .10);
   --shadow: 0 12px 34px rgba(39, 42, 34, .045);
 }
-:root[data-mode="dark"] {
-  color-scheme: dark;
-  --paper: #191a18;
-  --surface: #222420;
-  --surface-2: #2d302a;
-  --ink: #f0eee7;
-  --muted: #aaa99f;
-  --line: #3b3e36;
-  --green: #b4c19f;
-  --accent-soft: #30372d;
-  --hero-bg: #292d26;
-  --hero-ink: #f1efe7;
-  --hero-mark: rgba(190, 204, 168, .11);
-  --shadow: 0 14px 38px rgba(0, 0, 0, .20);
-}
 body { letter-spacing: .005em; }
 ::selection { background: var(--green); color: var(--surface); }
 .site-header-inner { min-height: 88px; }
@@ -163,29 +148,11 @@ input, textarea, select { border-radius: 3px; }
   .primary-nav { padding-inline: 18px; }
 }
 
-.mode-toggle { width: 36px; height: 36px; display: inline-grid; place-items: center; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 17px; cursor: pointer; transition: transform .2s ease, border-color .2s ease; }
 .mode-toggle:hover { transform: rotate(-12deg); border-color: var(--green); }
 @media (max-width: 767px) {
   .site-header-inner { grid-template-columns: 1fr auto auto auto; }
   .mode-toggle { width: 34px; height: 34px; }
 }
-
-/* Explicit appearance mode takes precedence over the selected palette. */
-:root[data-theme][data-mode="light"] {
-  color-scheme: light;
-  --paper: #f7f5f0; --surface: #fffefa; --surface-2: #eeeae1;
-  --ink: #252722; --muted: #85847d; --line: #e6e2d9; --green: #78856b;
-  --accent-soft: #edf0e8; --hero-bg: #eeece4; --hero-ink: #292d26;
-  --hero-mark: rgba(91, 105, 79, .10); --shadow: 0 12px 34px rgba(39, 42, 34, .045);
-}
-:root[data-theme][data-mode="dark"] {
-  color-scheme: dark;
-  --paper: #191a18; --surface: #222420; --surface-2: #2d302a;
-  --ink: #f0eee7; --muted: #aaa99f; --line: #3b3e36; --green: #b4c19f;
-  --accent-soft: #30372d; --hero-bg: #292d26; --hero-ink: #f1efe7;
-  --hero-mark: rgba(190, 204, 168, .11); --shadow: 0 14px 38px rgba(0, 0, 0, .20);
-}
-
 
 /* v1.12.0-test.6 — visible feedback entry and clear loading affordances */
 .feedback-float {
