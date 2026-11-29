@@ -59,7 +59,7 @@ export default function Upload() {
         if(createError||!created?.id)throw new Error(createError?.message||'建立外部來源索引失敗。');
         router.push('/songs/'+created.id);router.refresh();return;
       }
-      if(fileType==='text'&&!textContent)throw new Error('請填寫文字吉他譜。');
+      if(sourceMode==='uploaded'&&fileType==='text'&&!textContent)throw new Error('請填寫文字吉他譜。');
       if(fileType!=='text'&&!file)throw new Error('請選擇 PDF 或圖片檔案。');
 
       if(fileType!=='text'&&file) {
@@ -106,7 +106,7 @@ export default function Upload() {
       <label htmlFor="upload-artist">歌手 / 樂團</label><input id="upload-artist" name="artist" maxLength={150}/>
       <label htmlFor="upload-genre">曲風</label><select id="upload-genre" name="genre"><option>流行</option><option>日韓</option><option>英文</option><option>搖滾</option><option>其他</option></select>
       <label htmlFor="upload-difficulty">難度</label><select id="upload-difficulty" name="difficulty"><option>初級</option><option>中級</option><option>進階</option></select>
-      <label htmlFor="upload-type">譜面類型（建議優先選擇 PDF）</label><select id="upload-type" name="type" value={type} onChange={e=>{setType(e.target.value as 'pdf'|'image'|'text');setFile(null);}}><option value="pdf">PDF</option><option value="image">圖片</option><option value="text">文字吉他譜</option></select>
+      {sourceMode==='uploaded'&&<><label htmlFor="upload-type">譜面類型（建議優先選擇 PDF）</label><select id="upload-type" name="type" value={type} onChange={e=>{setType(e.target.value as 'pdf'|'image'|'text');setFile(null);}}><option value="pdf">PDF</option><option value="image">圖片</option><option value="text">文字吉他譜</option></select></>}
       {sourceMode==='uploaded'&&type!=='text'&&<>
         <label htmlFor="upload-file">檔案（PDF / PNG / JPG，15MB 以內；圖片將以原始格式提供下載）</label>
         <input id="upload-file" type="file" accept={type==='pdf'?'.pdf,application/pdf':'.png,.jpg,.jpeg,image/png,image/jpeg'} disabled={busy} onChange={event=>setFile(event.target.files?.[0]||null)}/>
