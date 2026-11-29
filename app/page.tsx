@@ -4,7 +4,7 @@ import HomeChat from '../components/home-chat';
 
 export const revalidate = 0;
 const PAGE_SIZE = 24;
-type Song = { id:string; title:string; artist:string|null; genre:string|null; difficulty:string|null; created_at:string };
+type Song = { id:string; title:string; artist:string|null; genre:string|null; difficulty:string|null; created_at:string; source_type?:string };
 function pageHref(params:Record<string,string>, page:number) {
   const next = new URLSearchParams(params); next.set('page',String(page)); return '/?'+next.toString()+'#archive';
 }
@@ -12,7 +12,7 @@ async function getData(params:{q:string;genre:string;difficulty:string;sort:stri
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if(!url||!key)return {songs:[] as Song[],updates:[] as any[],count:0};
   const db=createClient(url,key);
-  let query=db.from('songs').select('id,title,artist,genre,difficulty,created_at',{count:'exact'}).eq('status','published');
+  let query=db.from('songs').select('id,title,artist,genre,difficulty,created_at,source_type',{count:'exact'}).eq('status','published');
   if(params.q) {
     const safe=params.q.replace(/[,%()\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
     if(safe) query=query.or(`title.ilike.%${safe}%,artist.ilike.%${safe}%`);
@@ -55,7 +55,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{q?:stri
         <div><label htmlFor="sort-filter">排序方式</label><select id="sort-filter" name="sort" defaultValue={params.sort}><option value="latest">最新收錄</option><option value="oldest">最早收錄</option><option value="title">歌名 A–Z</option></select></div>
         <div style={{gridColumn:'1 / -1',display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}}><button className="btn" type="submit" style={{flex:'1 1 180px',minWidth:0,minHeight:44,whiteSpace:'nowrap',padding:'11px 18px'}}>搜尋／篩選</button><Link className="btn secondary" href="/#archive" style={{flex:'0 0 auto',minWidth:88,minHeight:44,whiteSpace:'nowrap',padding:'11px 18px',textAlign:'center'}}>清除</Link></div>
       </form>
-      {songs.length?<><div className="gridcards">{songs.map(song=><Link className="panel" href={`/songs/${song.id}`} key={song.id}><span className="tag">{song.genre||'未分類'} · {song.difficulty||'難度未設定'}</span><h3 style={{margin:'14px 0 5px'}}>{song.title}</h3><div className="muted" style={{fontSize:13}}>{song.artist||'未知歌手'}</div><div className="muted" style={{fontSize:11,marginTop:18}}>查看樂譜 →</div></Link>)}</div>
+      {songs.length?<><div className="gridcards">{songs.map(song=><Link className="panel" href={`/songs/${song.id}`} key={song.id}><span className="tag">{song.genre||'未分類'} · {song.difficulty||'難度未設定'}</span>{song.source_type==='external'&&<span className="tag" style={{marginLeft:6}}>外部來源</span>}<h3 style={{margin:'14px 0 5px'}}>{song.title}</h3><div className="muted" style={{fontSize:13}}>{song.artist||'未知歌手'}</div><div className="muted" style={{fontSize:11,marginTop:18}}>查看樂譜 →</div></Link>)}</div>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,marginTop:18}}><span className="muted" style={{fontSize:12}}>第 {params.page} / {pages} 頁 · 每頁 {PAGE_SIZE} 份</span><div style={{display:'flex',gap:8}}>{params.page>1&&<Link className="btn secondary" href={pageHref(filters,params.page-1)}>上一頁</Link>}{params.page<pages&&<Link className="btn" href={pageHref(filters,params.page+1)}>下一頁</Link>}</div></div></>:<div className="panel muted">{params.q||params.genre||params.difficulty?'找不到符合條件的樂譜，試試調整搜尋或篩選條件。':'目前還沒有公開吉他譜。成為第一位分享者吧！'}</div>}
     </section>
     <HomeChat />
