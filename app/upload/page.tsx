@@ -44,7 +44,7 @@ export default function Upload() {
       const textContent=String(form.get('text_content')||'').trim();
       if(!title)throw new Error('請填寫歌曲名稱。');
       if(title.length>150)throw new Error('歌曲名稱不可超過 150 個字元。');
-      if(!['pdf','image','text'].includes(fileType))throw new Error('請選擇有效的譜面類型。');
+      if(sourceMode==='uploaded'&&!['pdf','image','text'].includes(fileType))throw new Error('請選擇有效的譜面類型。');
       if(sourceMode==='external') {
         const sourceUrl=String(form.get('source_url')||'').trim();
         const previewUrl=String(form.get('preview_url')||'').trim();
@@ -106,6 +106,7 @@ export default function Upload() {
       <label htmlFor="upload-artist">歌手 / 樂團</label><input id="upload-artist" name="artist" maxLength={150}/>
       <label htmlFor="upload-genre">曲風</label><select id="upload-genre" name="genre"><option>流行</option><option>日韓</option><option>英文</option><option>搖滾</option><option>其他</option></select>
       <label htmlFor="upload-difficulty">難度</label><select id="upload-difficulty" name="difficulty"><option>初級</option><option>中級</option><option>進階</option></select>
+      {sourceMode==='external'&&<input type="hidden" name="type" value={type}/>}
       {sourceMode==='uploaded'&&<><label htmlFor="upload-type">譜面類型（建議優先選擇 PDF）</label><select id="upload-type" name="type" value={type} onChange={e=>{setType(e.target.value as 'pdf'|'image'|'text');setFile(null);}}><option value="pdf">PDF</option><option value="image">圖片</option><option value="text">文字吉他譜</option></select></>}
       {sourceMode==='uploaded'&&type!=='text'&&<>
         <label htmlFor="upload-file">檔案（PDF / PNG / JPG，15MB 以內；圖片將以原始格式提供下載）</label>
