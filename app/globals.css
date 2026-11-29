@@ -148,10 +148,8 @@ input, textarea, select { border-radius: 3px; }
   .primary-nav { padding-inline: 18px; }
 }
 
-.mode-toggle:hover { transform: rotate(-12deg); border-color: var(--green); }
 @media (max-width: 767px) {
-  .site-header-inner { grid-template-columns: 1fr auto auto auto; }
-  .mode-toggle { width: 34px; height: 34px; }
+  .site-header-inner { grid-template-columns: 1fr auto auto; }
 }
 
 /* v1.12.0-test.6 — visible feedback entry and clear loading affordances */
