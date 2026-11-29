@@ -16,15 +16,12 @@ type Theme = (typeof themes)[number]['id'];
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('linen');
-  const [mode, setMode] = useState<'light' | 'dark'>('light');
   const [menuOpen, setMenuOpen] = useState(false);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem('tablo-theme') as Theme | null;
-    const savedMode = window.localStorage.getItem('tablo-mode');
     if (saved && themes.some((item) => item.id === saved)) setTheme(saved);
-    if (savedMode === 'dark' || savedMode === 'light') setMode(savedMode);
   }, []);
 
   useEffect(() => {
@@ -52,9 +49,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.mode = mode;
     window.localStorage.setItem('tablo-theme', theme);
-    window.localStorage.setItem('tablo-mode', mode);
   }, [theme, mode]);
 
   const links = [
@@ -81,7 +76,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <nav className={`primary-nav ${menuOpen ? 'is-open' : ''}`} aria-label="主要導覽">
             {links.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
           </nav>
-          <button type="button" className="mode-toggle" onClick={() => setMode((value) => value === 'light' ? 'dark' : 'light')} aria-label={mode === 'light' ? '切換深色模式' : '切換淺色模式'} title={mode === 'light' ? '切換深色模式' : '切換淺色模式'}>{mode === 'light' ? '☾' : '☀'}</button>
           <label className="theme-picker">
             <span className="theme-swatch" style={{ backgroundColor: themes.find((item) => item.id === theme)?.swatch }} aria-hidden="true" />
             <span className="sr-only">選擇網站主題</span>
