@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
-import HomeChat from '@/components/home-chat';
+import HomeChat from '../components/home-chat';
 
 export const revalidate = 0;
 const PAGE_SIZE = 24;
