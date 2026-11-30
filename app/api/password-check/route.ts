@@ -7,11 +7,10 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const prefix = typeof body?.prefix === 'string' ? body.prefix.toUpperCase() : '';
-    const suffix = typeof body?.suffix === 'string' ? body.suffix.toUpperCase() : '';
 
-    // SHA-1 is used only for HIBP's k-anonymity lookup, never for password storage.
-    if (!/^[A-F0-9]{5}$/.test(prefix) || !/^[A-F0-9]{35}$/.test(suffix)) {
-      return NextResponse.json({ error: 'Invalid hash range.' }, { status: 400 });
+    // Only the first five SHA-1 characters are accepted; never send a full hash or password upstream.
+    if (!/^[A-F0-9]{5}$/.test(prefix)) {
+      return NextResponse.json({ error: 'Invalid hash prefix.' }, { status: 400 });
     }
 
     const upstream = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
@@ -31,14 +30,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const rows = (await upstream.text()).split(/\r?\n/);
-    const compromised = rows.some((row) => {
-      const [candidate, countText] = row.trim().split(':');
-      return candidate?.toUpperCase() === suffix && Number(countText) > 0;
-    });
-
+    // The browser compares the full hash suffix locally; this server only proxies the range response.
+    const hashes = await upstream.text();
     return NextResponse.json(
-      { compromised },
+      { hashes },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch {
