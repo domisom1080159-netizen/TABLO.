@@ -8,6 +8,12 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
   const path = request.nextUrl.pathname;
 
+  if (process.env.TABLO_STUDIO_MODE === 'true' && path === '/') {
+    const studioUrl = request.nextUrl.clone();
+    studioUrl.pathname = '/studio';
+    return NextResponse.redirect(studioUrl);
+  }
+
   // Supabase may fall back to its configured Site URL when a preview callback URL
   // is not allow-listed. If that fallback lands on the site root with a PKCE code,
   // route it through the server callback so the code is exchanged and cookies are set.
@@ -18,6 +24,7 @@ export async function middleware(request: NextRequest) {
   }
   const requiresMember = path === '/my' || path.startsWith('/my/')
     || path === '/upload' || path.startsWith('/upload/')
+    || path === '/studio' || path.startsWith('/studio/')
     || path === '/report' || path.startsWith('/report/')
     || /^\/songs\/[^/]+\/edit\/?$/.test(path);
   const requiresAdmin = path === '/admin' || path.startsWith('/admin/');
