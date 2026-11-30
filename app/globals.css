@@ -539,3 +539,26 @@ input, textarea, select { border-radius: 3px; }
   .archive-card h3 { font-size: 17px; }
   .archive-card-action { margin-top: 13px; }
 }
+
+
+/* TEST.19 — account-specific favorites */
+.archive-card-wrap { position: relative; min-width: 0; }
+.archive-card-wrap .archive-card { height: 100%; padding-bottom: 54px; }
+.archive-card-favorite {
+  position: absolute; right: 17px; bottom: 17px; z-index: 2;
+}
+.favorite-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 34px; padding: 6px 11px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--surface); color: var(--ink);
+  font-size: 12px; cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+.favorite-toggle:hover { border-color: var(--green); transform: translateY(-1px); }
+.favorite-toggle[aria-pressed="true"] { color: #b35f70; border-color: color-mix(in srgb, #b35f70 42%, var(--line)); background: color-mix(in srgb, #b35f70 8%, var(--surface)); }
+.favorite-toggle:disabled { opacity: .55; cursor: wait; transform: none; }
+.favorite-toggle-icon { font-size: 16px; line-height: 1; }
+.favorites-page { display: grid; gap: 22px; }
+.favorites-empty { padding: clamp(28px, 5vw, 52px); text-align: center; }
+@media (max-width: 600px) {
+ .archive-card-favorite { right: 14px; bottom: 14px; }
+}
