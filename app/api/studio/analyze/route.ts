@@ -79,7 +79,10 @@ export async function POST(request: Request) {
       headers: { Authorization: `Bearer ${gatewayToken}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: MODEL,
-        max_output_tokens: 12000,
+        max_output_tokens: 14000,
+        tools: [{ type: 'web_search', search_context_size: 'medium' }],
+        tool_choice: 'required',
+        include: ['web_search_call.action.sources'],
         input: [{
           role: 'user',
           content: [
@@ -116,6 +119,12 @@ export async function POST(request: Request) {
     analysis.title = String(analysis.title || title).slice(0, 150);
     analysis.artist = analysis.artist == null ? null : String(analysis.artist).slice(0, 150);
     analysis.strumming_patterns = Array.isArray(analysis.strumming_patterns) ? analysis.strumming_patterns.slice(0, 30) : [];
+    analysis.chord_priority = 'primary';
+    analysis.tab_role = 'supplementary';
+    analysis.reference_comparisons = Array.isArray(analysis.reference_comparisons) ? analysis.reference_comparisons.slice(0, 20) : [];
+    const webSources = (Array.isArray(payload.output) ? payload.output : []).flatMap((item: any) => item?.type === 'web_search_call' ? (item?.action?.sources || []) : []).slice(0, 20);
+    analysis.reference_sources = webSources.map((source: any) => ({ title: String(source?.title || '').slice(0, 300), url: String(source?.url || '').slice(0, 2048), domain: String(source?.domain || '').slice(0, 200) })).filter((source: any) => /^https:\/\//.test(source.url));
+    analysis.tab_supplement = analysis.tab_supplement && typeof analysis.tab_supplement === 'object' ? analysis.tab_supplement : { status: 'not_available', is_original_source: false, events: [], review_required: true };
     analysis.chord_diagrams = Array.isArray(analysis.chord_diagrams) ? analysis.chord_diagrams.slice(0, 80) : [];
     analysis.special_instructions = Array.isArray(analysis.special_instructions) ? analysis.special_instructions.slice(0, 100) : [];
     analysis.source_notes = Array.isArray(analysis.source_notes) ? analysis.source_notes.slice(0, 100) : [];
