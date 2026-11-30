@@ -63,6 +63,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     ['更新公告', '/updates'],
     ['回饋與建議', '/feedback'],
     ['上傳樂譜', '/upload'],
+    ...(signedIn ? [['我的收藏', '/favorites']] : []),
     ['我的作品', '/my'],
     [signedIn ? '會員資料中心' : '登入 / 註冊', signedIn ? '/my' : '/login'],
   ];
