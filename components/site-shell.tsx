@@ -75,7 +75,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="brand" aria-label="TABLO. 首頁">
             <span className="brand-word">TABLO<span>.</span></span>
             <span className="brand-caption">GUITAR SHEET ARCHIVE</span>
-            <span className="brand-version" aria-label="目前版本 v1.12.0 test 18">v1.12.0 <i>TEST.18</i></span>
+            <span className="brand-version" aria-label="目前版本 v1.12.0 test 19">v1.12.0 <i>TEST.19</i></span>
           </Link>
           <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? '關閉導覽選單' : '開啟導覽選單'} onClick={() => setMenuOpen((open) => !open)}>
             <span></span><span></span><span></span>
