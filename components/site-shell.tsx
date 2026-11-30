@@ -12,6 +12,9 @@ const themes = [
   { id: 'matcha', label: '抹茶森林', swatch: '#e2e9dc' },
   { id: 'sticker', label: '表情貼紙', swatch: '#f6dfd1' },
   { id: 'pixel', label: '像素風', swatch: '#c7e2a4' },
+  { id: 'sakura', label: '櫻花日記', swatch: '#f4dce3' },
+  { id: 'sunset', label: '夕陽唱片', swatch: '#f2c9a9' },
+  { id: 'vinyl', label: '黑膠俱樂部', swatch: '#34343b' },
 ] as const;
 
 type Theme = (typeof themes)[number]['id'];
@@ -71,7 +74,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="brand" aria-label="TABLO. 首頁">
             <span className="brand-word">TABLO<span>.</span></span>
             <span className="brand-caption">GUITAR SHEET ARCHIVE</span>
-            <span className="brand-version" aria-label="目前版本 v1.12.0 test 15">v1.12.0 <i>TEST.15</i></span>
+            <span className="brand-version" aria-label="目前版本 v1.12.0 test 17">v1.12.0 <i>TEST.17</i></span>
           </Link>
           <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? '關閉導覽選單' : '開啟導覽選單'} onClick={() => setMenuOpen((open) => !open)}>
             <span></span><span></span><span></span>
