@@ -230,3 +230,106 @@ input, textarea, select { border-radius: 3px; }
     padding-inline: 13px;
   }
 }
+
+
+/* v1.12.0-test.16 — expressive themes and quiet build marker */
+.brand-version {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--muted);
+  font: 600 8px/1 'Noto Sans TC', sans-serif;
+  letter-spacing: .12em;
+  opacity: .78;
+}
+.brand-version i {
+  font-style: normal;
+  font-size: 7px;
+  letter-spacing: .1em;
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--green);
+  background: var(--surface);
+}
+:root[data-theme="sticker"] {
+  color-scheme: light;
+  --paper: #fff7f0; --surface: #fffdfa; --surface-2: #f9e7dc;
+  --ink: #4b3b38; --muted: #987d76; --line: #f0d9ce; --green: #bf7865;
+  --accent-soft: #fce9df; --hero-bg: #f9e7dc; --hero-ink: #553f3a;
+  --hero-mark: rgba(191,120,101,.13); --shadow: 0 12px 34px rgba(126,79,64,.08);
+}
+:root[data-theme="pixel"] {
+  color-scheme: light;
+  --paper: #edf3df; --surface: #fbffeF; --surface-2: #dce9c9;
+  --ink: #263b32; --muted: #72836b; --line: #a9bd94; --green: #527a58;
+  --accent-soft: #e0edcf; --hero-bg: #dce9c9; --hero-ink: #263b32;
+  --hero-mark: rgba(82,122,88,.13); --shadow: 4px 4px 0 rgba(48,75,54,.13);
+}
+:root[data-theme="sticker"] .hero-panel {
+  border-radius: 22px !important;
+  border: 2px solid color-mix(in srgb, var(--green) 18%, transparent);
+}
+:root[data-theme="sticker"] .hero-panel::after {
+  content: "✦  ♡  ☻  ♪";
+  position: absolute; right: 26px; top: 22px;
+  color: var(--green); opacity: .58; font-size: 25px;
+  letter-spacing: .18em; transform: rotate(7deg);
+  pointer-events: none;
+}
+:root[data-theme="sticker"] .panel,
+:root[data-theme="sticker"] .btn,
+:root[data-theme="sticker"] input,
+:root[data-theme="sticker"] textarea,
+:root[data-theme="sticker"] select { border-radius: 14px; }
+:root[data-theme="sticker"] .tag { border-radius: 7px 12px 7px 12px; }
+:root[data-theme="sticker"] .brand-word::after {
+  content: " ✿"; color: var(--green); font-family: sans-serif;
+  font-size: 13px; vertical-align: top; letter-spacing: 0;
+}
+:root[data-theme="pixel"] body {
+  font-family: 'VT323', 'Noto Sans TC', monospace;
+  background-image: linear-gradient(rgba(82,122,88,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(82,122,88,.035) 1px, transparent 1px);
+  background-size: 8px 8px;
+  font-size: 17px;
+}
+:root[data-theme="pixel"] .serif,
+:root[data-theme="pixel"] .brand-word,
+:root[data-theme="pixel"] .footer-brand {
+  font-family: 'VT323', monospace;
+  letter-spacing: .025em;
+}
+:root[data-theme="pixel"] .hero-panel,
+:root[data-theme="pixel"] .panel,
+:root[data-theme="pixel"] .btn,
+:root[data-theme="pixel"] input,
+:root[data-theme="pixel"] textarea,
+:root[data-theme="pixel"] select,
+:root[data-theme="pixel"] .theme-picker select {
+  border: 2px solid var(--green);
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--green) 35%, transparent);
+}
+:root[data-theme="pixel"] .tag {
+  border-radius: 0;
+  border: 1px solid var(--green);
+  font-family: 'VT323', monospace;
+  font-size: 15px;
+}
+:root[data-theme="pixel"] .hero-panel::after {
+  content: "8-BIT  ♪  PLAYER 1";
+  position: absolute; right: 20px; top: 18px;
+  padding: 7px 9px; border: 2px solid var(--green);
+  color: var(--green); background: var(--surface);
+  font: 15px 'VT323', monospace; letter-spacing: .08em;
+  pointer-events: none;
+}
+:root[data-theme="pixel"] .brand-word { text-shadow: 2px 2px 0 var(--surface-2); }
+@media (max-width: 767px) {
+  .brand-version { margin-top: 5px; font-size: 7px; }
+  .brand-version i { font-size: 6px; }
+  :root[data-theme="sticker"] .hero-panel::after { right: 14px; top: 12px; font-size: 19px; }
+  :root[data-theme="pixel"] .hero-panel::after { right: 10px; top: 10px; font-size: 12px; }
+}
