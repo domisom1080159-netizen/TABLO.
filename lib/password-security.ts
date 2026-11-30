@@ -1,8 +1,8 @@
 /**
  * Privacy-preserving check against Have I Been Pwned's Pwned Passwords corpus.
- * The password is SHA-1 hashed locally; only the first five hash characters
- * are sent to our own API route. Neither the password nor its full hash leaves
- * the browser.
+ * The password is SHA-1 hashed locally. Only the first five hash characters
+ * are sent to our same-origin endpoint and to HIBP; the full hash never leaves
+ * the browser. The returned suffix list is matched locally.
  */
 export async function isPasswordCompromised(password: string): Promise<boolean> {
   const bytes = new TextEncoder().encode(password);
@@ -15,7 +15,7 @@ export async function isPasswordCompromised(password: string): Promise<boolean> 
   const response = await fetch('/api/password-check', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prefix: hash.slice(0, 5), suffix: hash.slice(5) }),
+    body: JSON.stringify({ prefix: hash.slice(0, 5) }),
     cache: 'no-store',
   });
 
@@ -23,9 +23,14 @@ export async function isPasswordCompromised(password: string): Promise<boolean> 
     throw new Error('目前無法完成外洩密碼檢查，請稍後再試。');
   }
 
-  const result = (await response.json()) as { compromised?: boolean };
-  if (typeof result.compromised !== 'boolean') {
+  const result = (await response.json()) as { hashes?: string };
+  if (typeof result.hashes !== 'string') {
     throw new Error('密碼安全檢查暫時無法使用，請稍後再試。');
   }
-  return result.compromised;
+
+  const suffix = hash.slice(5);
+  return result.hashes.split(/\r?\n/).some((row) => {
+    const [candidate, countText] = row.trim().split(':');
+    return candidate?.toUpperCase() === suffix && Number(countText) > 0;
+  });
 }
