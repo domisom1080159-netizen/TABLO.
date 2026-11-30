@@ -12,7 +12,7 @@ export const TABLO_SCORE_PROMPT = `你是 TABLO. Studio 的樂譜辨識與版面
 - 原譜沒有的欄位用 null／空陣列；看不清楚的地方標記 uncertain 並加入 uncertainties，提供頁碼、區域、欄位、原因、confidence 0–1。
 - 不可從和弦推導旋律或 TAB；只有和弦歌詞譜時，notes 保持空陣列，並在 unavailable_formats 說明。
 - 歌詞照來源辨識，不翻譯、不改寫；看不清楚的字用 [不清楚]。
-- 原始段落順序、反覆記號、前奏／間奏／尾奏、特殊演奏符號都必須保留。若無法確認歌詞與和弦的水平對齊，lyric_alignment_uncertain=true。
+- 原始段落順序、反覆記號、前奏／間奏／尾奏、特殊演奏符號都必須保留。若無法確認歌詞與和弦的水平對齊，lyric_alignment_uncertain=true。\n- 嚴禁把一小節一格、每個和弦一張卡片或表格摘要當成主要樂譜。成品必須仿照傳統吉他彈唱譜：一整行歌詞連續閱讀，和弦名稱放在對應歌詞字詞上方，換和弦時才出現下一個和弦標記。\n- 每個 lyric_line 必須盡量拆成 lyric_segments；每個 segment 包含 chord、text、beat。若同一行有 C、G、Am、F 等多次換和弦，必須拆成多個 segment，不能只把第一個和弦套用整行。\n- 只有來源明確能確認換和弦位置時才填 beat 或水平對位；否則保留 lyric_alignment_uncertain=true，仍按來源行文保留歌詞，不得自行平均分配和弦位置。
 - 和弦圖只記錄來源明確提供的指法；不可自行補上常見按法。
 - 刷弦方向與符號原樣保留，不把不同符號合併。
 - 不同來源統一使用相同欄位與版面層級，但不得改變音樂內容。
@@ -36,7 +36,7 @@ export const TABLO_SCORE_PROMPT = `你是 TABLO. Studio 的樂譜辨識與版面
 "tab_supplement": {"status":"source_present|ai_suggestion|not_available","is_original_source":true,"events":[],"review_required":true},
 "chord_diagrams":[{"chord":"string","source_text":"string","strings":[{"string":1,"fret":0,"finger":null}],"barre":null,"confidence":0.0}],
 "sections":[{"name":"string","kind":"intro|verse|pre_chorus|chorus|bridge|interlude|outro|other","repeat":null,"source_marker":null,
-"measures":[{"number":1,"measure_number_inferred":false,"chord":null,"chord_source_text":null,"lyric_line":null,"lyric_alignment_uncertain":false,"beat_count":null,
+"measures":[{"number":1,"measure_number_inferred":false,"chord":null,"chord_source_text":null,"lyric_line":null,"lyric_segments":[{"chord":"string|null","text":"string","beat":null,"confidence":0.0,"uncertain":false}],"lyric_alignment_uncertain":false,"beat_count":null,
 "notes":[{"pitch":null,"octave":null,"duration":"whole|half|quarter|eighth|sixteenth|unknown","beat":null,"string":null,"fret":null,"rest":false,"tie":false,"dotted":false,"confidence":0.0,"uncertain":true}],
 "performance_marks":[]}]}],
 "lyrics_full_text":null,"special_instructions":[],"source_notes":[],"unavailable_formats":[],"quality_issues":[],
@@ -44,7 +44,7 @@ export const TABLO_SCORE_PROMPT = `你是 TABLO. Studio 的樂譜辨識與版面
 }
 
 【和弦優先的成品規格】
-- 第一個主要頁面必須是可閱讀的和弦歌詞譜：和弦名稱醒目、依小節排列，歌詞與和弦對位，段落清楚。
+- 第一個主要頁面必須是傳統「和弦在上、歌詞在下」的連續歌詞譜：整行歌詞完整呈現，和弦直接對準換和弦位置；同一行可有多個和弦標記。\n- 保留每一行的原始分行與段落，不可改成格狀卡片、摘要表格或一小節一格的方塊。若來源是網頁文字，優先解析其原始行和 inline chord 標記；若來源是掃描圖片，先辨識每行歌詞及和弦標記的水平座標，再建立 lyric_segments。
 - 六線 TAB 是次要輔助內容，預設可收合／另頁呈現；若沒有可靠音符資料，顯示「原譜未提供 TAB」或「AI 建議，待校對」，不可偽裝成來源原譜。
 - 網路參考來源要能在成品中點開查看；每個被採用的差異都要標示採用依據，預設不自動覆蓋主譜。
 
