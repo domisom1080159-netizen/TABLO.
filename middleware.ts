@@ -18,6 +18,7 @@ export async function middleware(request: NextRequest) {
   }
   const requiresMember = path === '/my' || path.startsWith('/my/')
     || path === '/upload' || path.startsWith('/upload/')
+    || path === '/studio' || path.startsWith('/studio/')
     || path === '/report' || path.startsWith('/report/')
     || /^\/songs\/[^/]+\/edit\/?$/.test(path);
   const requiresAdmin = path === '/admin' || path.startsWith('/admin/');
