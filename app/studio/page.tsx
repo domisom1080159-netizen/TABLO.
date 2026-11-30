@@ -1,13 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase';
 
 type Note = { pitch: string|null; octave: number|null; duration: string; beat: number|null; string: number|null; fret: number|null; confidence: number; uncertain: boolean };
 type Measure = { number: number; chord: string|null; notes: Note[] };
 type Section = { name: string; measures: Measure[] };
 type Analysis = { title: string; artist?: string; key?: string|null; timeSignature?: string|null; tempo?: number|null; capo?: number|null; tuning?: string|null; sourceType?: string; sections: Section[]; lyrics?: string; observations?: string[]; uncertainties?: {page:number|null;location:string;reason:string}[] };
-type Project = { id:string; title:string; status:string; analysis:Analysis; output_formats:string[] };
+type Project = { id:string; title:string; status:string; analysis:Analysis; output_formats:string[]; created_at?:string };
 const formats = [{id:'chords',label:'和弦譜'},{id:'tab',label:'吉他六線 TAB'},{id:'staff',label:'五線譜 MusicXML'},{id:'combined',label:'五線譜＋六線 TAB'}];
 
 function download(name:string, content:string, type:string) {
@@ -27,26 +27,27 @@ function tabText(a:Analysis){
   for(const m of measures){
     const cells=Array.from({length:6},()=>Array(8).fill('--'));
     for(const n of m.notes||[]){
-      if(n.string&&n.fret!==null){const row=6-n.string;const col=Math.max(0,Math.min(7,Math.round((n.beat||1)-1)));cells[row][col]=String(n.fret).padStart(2,'0');}
+      if(n.string&&n.fret!==null){const row=n.string-1;const col=Math.max(0,Math.min(7,Math.round((n.beat||1)-1)));cells[row][col]=String(n.fret).padStart(2,'0');}
     }
     for(let r=0;r<6;r++)lines[r]+=cells[r].join('')+'|';
   }
   return [a.title,'TAB 方向：1 弦為高音 E、6 弦為低音 E','',...a.sections.map(s=>s.name),...lines].join('\\n');
 }
 const durationUnits:Record<string,number>={whole:16,half:8,quarter:4,eighth:2,sixteenth:1};
-function musicXml(a:Analysis, tabOnly=false){
+const durationTypes:Record<string,string>={whole:'whole',half:'half',quarter:'quarter',eighth:'eighth',sixteenth:'16th'};
+function musicXml(a:Analysis, mode:'staff'|'tab'|'combined'){
   const steps=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
   const pitch=(p:string|null)=>{const found=steps.indexOf(p||'C');const safe=found<0?0:found;const step=steps[safe].replace(/[#b]/g,'');const alter=steps[safe].includes('#')?'<alter>1</alter>':steps[safe].includes('b')?'<alter>-1</alter>':'';return {step,alter};};
-  const parts=tabOnly?['TAB']:['Standard','TAB'];
+  const parts=mode==='tab'?['TAB']:mode==='staff'?['Standard']:['Standard','TAB'];
   const makePart=(id:string,kind:string)=>'<part id="'+id+'">'+a.sections.flatMap((section)=>section.measures.map((m,i)=>{
     const notes=(m.notes||[]).filter(n=>kind==='TAB'?(n.string!==null&&n.fret!==null):(n.pitch!==null&&n.octave!==null));
     const contents=notes.map(n=>{
       const d=durationUnits[n.duration]||4;
       const technical=kind==='TAB'&&n.string!==null&&n.fret!==null?'<notations><technical><string>'+n.string+'</string><fret>'+n.fret+'</fret></technical></notations>':'';
-      if(kind==='TAB')return '<note><pitch><step>E</step><octave>4</octave></pitch><duration>'+d+'</duration><voice>1</voice><type>quarter</type>'+technical+'</note>';
+      if(kind==='TAB')return '<note><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>'+d+'</duration><voice>1</voice><type>'+durationTypes[n.duration]+'</type>'+technical+'</note>';
       const p=pitch(n.pitch);return '<note><pitch><step>'+p.step+'</step>'+p.alter+'<octave>'+n.octave+'</octave></pitch><duration>'+d+'</duration><voice>1</voice><type>quarter</type></note>';
     }).join('');
-    return '<measure number="'+(m.number||i+1)+'">'+(i===0?'<attributes><divisions>4</divisions><time><beats>'+(a.timeSignature||'4/4').split('/')[0]+'</beats><beat-type>'+(a.timeSignature||'4/4').split('/')[1]+'</beat-type><clef><sign>'+(kind==='TAB'?'TAB':'G')+'</sign><line>'+(kind==='TAB'?'5':'2')+'</line></clef>'+(kind==='TAB'?'<staff-details><staff-type>tablature</staff-type><staff-lines>6</staff-lines></staff-details>':'')+'</attributes>':'')+contents+'</measure>';
+    return '<measure number="'+(m.number||i+1)+'">'+(i===0?'<attributes><divisions>4</divisions><time><beats>'+(a.timeSignature||'4/4').split('/')[0]+'</beats><beat-type>'+(a.timeSignature||'4/4').split('/')[1]+'</beat-type><clef><sign>'+(kind==='TAB'?'TAB':'G')+'</sign><line>'+(kind==='TAB'?'5':'2')+'</line></clef>'+'</attributes>':'')+contents+'</measure>';
   })).join('')+'</part>';
   const list=parts.map((p,i)=>'<score-part id="P'+(i+1)+'"><part-name>'+ (p==='TAB'?'Guitar TAB':'Guitar')+'</part-name></score-part>').join('');
   return '<?xml version="1.0" encoding="UTF-8" standalone="no"?><!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd"><score-partwise version="4.0"><work><work-title>'+a.title.replace(/[<&>]/g,'')+'</work-title></work><part-list>'+list+'</part-list>'+parts.map((p,i)=>makePart('P'+(i+1),p)).join('')+'</score-partwise>';
@@ -62,9 +63,17 @@ export default function ScoreStudio(){
   const [project,setProject]=useState<Project|null>(null);
   const [active,setActive]=useState('chords');
   const [tab,setTab]=useState<'preview'|'details'>('preview');
-  const [edited,setEdited]=useState(false);
+  const [draftJson,setDraftJson]=useState('');
+  const [editError,setEditError]=useState('');
+  const [recent,setRecent]=useState<Project[]>([]);
 
   const a=project?.analysis;
+
+  useEffect(()=>{
+    let active=true;
+    try{void supabaseBrowser().from('ai_sheet_projects').select('id,title,status,analysis,output_formats,created_at').order('created_at',{ascending:false}).limit(6).then(({data})=>{if(active&&data)setRecent(data as Project[]);});}catch{}
+    return ()=>{active=false;};
+  },[]);
   const allMeasures=useMemo(()=>a?.sections.reduce((sum,s)=>sum+s.measures.length,0)||0,[a]);
   const allNotes=useMemo(()=>a?.sections.reduce((sum,s)=>sum+s.measures.reduce((x,m)=>x+m.notes.length,0),0)||0,[a]);
   const uncertain=a?.uncertainties?.length||0;
@@ -90,10 +99,22 @@ export default function ScoreStudio(){
       const response=await fetch('/api/studio/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({storagePath:path,fileName:file.name,mimeType:mime,title:title.trim(),outputFormats:formatsSelected})});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'辨識失敗。');
-      setProject(result.project);setActive(formatsSelected[0]||'chords');setTab('preview');setMessage('辨識完成。請先逐項校對不確定內容，再匯出樂譜。');
+      setProject(result.project);setDraftJson(JSON.stringify(result.project.analysis,null,2));setRecent(v=>[result.project,...v.filter(p=>p.id!==result.project.id)].slice(0,6));setActive(formatsSelected[0]||'chords');setTab('preview');setMessage('辨識完成。請先逐項校對不確定內容，再匯出樂譜。');
       path='';
     }catch(e){if(path){try{await supabaseBrowser().storage.from('ai-sheet-sources').remove([path]);}catch{}}setMessage(e instanceof Error?e.message:'發生未知錯誤。');}
     finally{setBusy(false);}
+  }
+
+  async function saveEdits(){
+    if(!project)return;
+    try{
+      const parsed=JSON.parse(draftJson);
+      if(!parsed||!Array.isArray(parsed.sections))throw new Error('資料格式不正確：sections 必須是陣列。');
+      const response=await fetch('/api/studio/project',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectId:project.id,analysis:parsed})});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'儲存失敗。');
+      const updated={...project,analysis:parsed};setProject(updated);setRecent(v=>v.map(p=>p.id===updated.id?updated:p));setEditError('校對內容已儲存。');
+    }catch(e){setEditError(e instanceof Error?e.message:'JSON 格式錯誤，請檢查後再試。');}
   }
 
   function printPdf(){window.print();}
@@ -102,14 +123,16 @@ export default function ScoreStudio(){
     const name=safeName(a.title);
     if(active==='chords')download(name+'-和弦譜.txt',chordText(a),'text/plain;charset=utf-8');
     if(active==='tab')download(name+'-吉他TAB.txt',tabText(a),'text/plain;charset=utf-8');
-    if(active==='staff')download(name+'-五線譜.musicxml',musicXml(a,true),'application/vnd.recordare.musicxml+xml');
-    if(active==='combined')download(name+'-五線譜加TAB.musicxml',musicXml(a,false),'application/vnd.recordare.musicxml+xml');
+    if(active==='staff')download(name+'-五線譜.musicxml',musicXml(a,'staff'),'application/vnd.recordare.musicxml+xml');
+    if(active==='combined')download(name+'-五線譜加TAB.musicxml',musicXml(a,'combined'),'application/vnd.recordare.musicxml+xml');
   }
 
   return <div className="studio-shell" style={{maxWidth:900,margin:'0 auto'}}>
     <span className="tag">TABLO. / AI SCORE STUDIO</span>
     <h1 className="serif" style={{fontSize:'clamp(32px,5vw,46px)',marginBottom:8}}>AI 樂譜創作工作室</h1>
     <p className="muted" style={{lineHeight:1.8}}>忠於原譜，將你有權使用的參考樂譜整理成 TABLO. 格式。AI 只辨識原譜可見內容；看不清楚的地方會標記待校對，不會擅自補寫。</p>
+
+    {!project&&recent.length>0&&<section className="panel" style={{marginTop:20}}><h2 style={{marginTop:0}}>最近的創作</h2><div style={{display:'grid',gap:8}}>{recent.map(p=><button key={p.id} className="btn secondary" style={{textAlign:'left'}} onClick={()=>{setProject(p);setTitle(p.title);setDraftJson(JSON.stringify(p.analysis,null,2));setActive(p.output_formats[0]||'chords');setTab('preview');}}>{p.title} <span className="muted">· {new Date(p.created_at||Date.now()).toLocaleDateString('zh-TW')}</span></button>)}</div></section>}
 
     {!project&&<section className="panel" style={{display:'grid',gap:12,marginTop:22}}>
       <h2 style={{margin:0}}>01 / 匯入參考樂譜</h2>
@@ -147,7 +170,7 @@ export default function ScoreStudio(){
           {active==='tab'&&<pre style={{whiteSpace:'pre-wrap',overflowX:'auto',fontFamily:'monospace',lineHeight:1.7}}>{tabText(a)}</pre>}
           {(active==='staff'||active==='combined')&&<div><p className="muted">五線譜與 TAB 將以 MusicXML 匯出，可用 MuseScore 等支援 MusicXML 的軟體開啟。此處先顯示辨識音符清單，匯入後可檢查完整排版。</p>{a.sections.map((s,i)=><div key={i} style={{marginTop:12}}><strong>{s.name}</strong>{s.measures.map((m,j)=><p key={j} style={{fontFamily:'monospace',borderBottom:'1px solid var(--line)',paddingBottom:6}}>{m.number||j+1}｜{m.notes.map(n=>n.pitch? n.pitch+(n.octave??'')+' '+n.duration : n.string&&n.fret!==null? '弦'+n.string+'／'+n.fret+'格':'未辨識').join('　')||'此小節沒有可辨識音符'}</p>)}</div>)}</div>}
         </div>}
-        {tab==='details'&&<pre style={{whiteSpace:'pre-wrap',overflowX:'auto',fontSize:12,marginTop:16}}>{JSON.stringify(a,null,2)}</pre>}
+        {tab==='details'&&<div style={{marginTop:16,display:'grid',gap:9}}><p className="muted" style={{fontSize:12,margin:0}}>你可以直接修改下方 JSON 中的音符、和弦、拍點與指法；按下儲存後，預覽與匯出會使用校對後資料。</p><textarea value={draftJson} onChange={e=>setDraftJson(e.target.value)} rows={18} spellCheck={false} style={{width:'100%',fontFamily:'monospace',fontSize:12,lineHeight:1.5}}/><button className="btn" onClick={saveEdits}>套用校對並儲存</button><p className="muted" role="status" aria-live="polite">{editError}</p></div>}
       </section>
       <section className="panel" style={{borderColor:uncertain?'#c99a45':undefined}}>
         <h3 style={{marginTop:0}}>校對提醒</h3>
