@@ -44,7 +44,7 @@ function musicXml(a:Analysis, mode:'staff'|'tab'|'combined'){
     const contents=notes.map(n=>{
       const d=durationUnits[n.duration]||4;
       const technical=kind==='TAB'&&n.string!==null&&n.fret!==null?'<notations><technical><string>'+n.string+'</string><fret>'+n.fret+'</fret></technical></notations>':'';
-      if(kind==='TAB')return '<note><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>'+d+'</duration><voice>1</voice><type>'+durationTypes[n.duration]+'</type>'+technical+'</note>';
+      if(kind==='TAB')return '<note><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>'+d+'</duration><voice>1</voice><type>'+(durationTypes[n.duration]||'quarter')+'</type>'+technical+'</note>';
       const p=pitch(n.pitch);return '<note><pitch><step>'+p.step+'</step>'+p.alter+'<octave>'+n.octave+'</octave></pitch><duration>'+d+'</duration><voice>1</voice><type>quarter</type></note>';
     }).join('');
     return '<measure number="'+(m.number||i+1)+'">'+(i===0?'<attributes><divisions>4</divisions><time><beats>'+(a.timeSignature||'4/4').split('/')[0]+'</beats><beat-type>'+(a.timeSignature||'4/4').split('/')[1]+'</beat-type><clef><sign>'+(kind==='TAB'?'TAB':'G')+'</sign><line>'+(kind==='TAB'?'5':'2')+'</line></clef>'+'</attributes>':'')+contents+'</measure>';
