@@ -123,6 +123,9 @@ export async function POST(request: Request) {
     analysis.quality_issues = Array.isArray(analysis.quality_issues) ? analysis.quality_issues.slice(0, 100) : [];
     analysis.timeSignature = analysis.time_signature || analysis.timeSignature || null;
     analysis.tempo = analysis.tempo_bpm ?? analysis.tempo ?? null;
+    analysis.lyrics = analysis.lyrics_full_text ?? analysis.lyrics ?? null;
+    analysis.strummingPatterns = analysis.strumming_patterns;
+    analysis.chordDiagrams = analysis.chord_diagrams;
     analysis.sections = analysis.sections.slice(0, 120).map((section: any) => ({
       name: String(section?.name || '未命名段落').slice(0, 80),
       kind: String(section?.kind || 'other').slice(0, 30),
