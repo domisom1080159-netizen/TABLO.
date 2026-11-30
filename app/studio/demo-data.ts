@@ -1,5 +1,3 @@
-import type { } from 'react';
-
 export const studioDemoProject = {
   id: 'demo-xiangquhaibian',
   title: '想去海邊',
