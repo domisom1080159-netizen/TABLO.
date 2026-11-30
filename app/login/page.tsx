@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase';
+import { isPasswordCompromised } from '@/lib/password-security';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -41,6 +42,14 @@ export default function Login() {
     if (!email.trim() || !password) { setMessage('請填寫 Email 和密碼。'); return; }
     setBusy(true); setMessage('');
     try {
+      if (mode === 'signup') {
+        setMessage('正在檢查密碼是否曾出現在已知資料外洩事件…');
+        const compromised = await isPasswordCompromised(password);
+        if (compromised) {
+          setMessage('這組密碼曾出現在已知資料外洩事件中，請改用從未在其他網站使用過的新密碼。');
+          return;
+        }
+      }
       const db = supabaseBrowser();
       const result = mode === 'signup'
         ? await db.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(getSafeNext())}` } })

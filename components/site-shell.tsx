@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { supabaseBrowser } from '@/lib/supabase';
 
 const themes = [
   { id: 'linen', label: '奶油紙感', swatch: '#e9e2d3' },
@@ -9,38 +10,62 @@ const themes = [
   { id: 'ocean', label: '海岸藍調', swatch: '#dce9ed' },
   { id: 'lavender', label: '暮色紫霧', swatch: '#e9e2ef' },
   { id: 'matcha', label: '抹茶森林', swatch: '#e2e9dc' },
+  { id: 'sticker', label: '表情貼紙', swatch: '#f6dfd1' },
+  { id: 'pixel', label: '像素風', swatch: '#c7e2a4' },
+  { id: 'sakura', label: '櫻花日記', swatch: '#f4dce3' },
+  { id: 'sunset', label: '夕陽唱片', swatch: '#f2c9a9' },
+  { id: 'vinyl', label: '黑膠俱樂部', swatch: '#34343b' },
 ] as const;
 
 type Theme = (typeof themes)[number]['id'];
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('linen');
-  const [mode, setMode] = useState<'light' | 'dark'>('light');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem('tablo-theme') as Theme | null;
-    const savedMode = window.localStorage.getItem('tablo-mode');
     if (saved && themes.some((item) => item.id === saved)) setTheme(saved);
-    if (savedMode === 'dark' || savedMode === 'light') setMode(savedMode);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    let client: ReturnType<typeof supabaseBrowser> | null = null;
+    try {
+      client = supabaseBrowser();
+      const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
+        if (active) setSignedIn(Boolean(session?.user));
+      });
+      void client.auth.getSession().then(({ data: { session } }) => {
+        if (active) setSignedIn(Boolean(session?.user));
+      }).catch(() => {
+        if (active) setSignedIn(false);
+      });
+      return () => {
+        active = false;
+        subscription.unsubscribe();
+      };
+    } catch {
+      setSignedIn(false);
+      return () => { active = false; };
+    }
   }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.mode = mode;
     window.localStorage.setItem('tablo-theme', theme);
-    window.localStorage.setItem('tablo-mode', mode);
-  }, [theme, mode]);
+  }, [theme]);
 
   const links = [
     ['探索', '/'],
     ['聊天室', '/#lounge'],
     ['更新公告', '/updates'],
-    ['測試樂譜', '/test-sheet'],
     ['回饋與建議', '/feedback'],
     ['上傳樂譜', '/upload'],
+    ...(signedIn ? [['我的收藏', '/favorites']] : []),
     ['我的作品', '/my'],
-    ['登入 / 註冊', '/login'],
+    [signedIn ? '會員資料中心' : '登入 / 註冊', signedIn ? '/my' : '/login'],
   ];
 
   return (
@@ -50,6 +75,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="brand" aria-label="TABLO. 首頁">
             <span className="brand-word">TABLO<span>.</span></span>
             <span className="brand-caption">GUITAR SHEET ARCHIVE</span>
+            <span className="brand-version" aria-label="目前版本 v1.12.0 test 19">v1.12.0 <i>TEST.19</i></span>
           </Link>
           <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? '關閉導覽選單' : '開啟導覽選單'} onClick={() => setMenuOpen((open) => !open)}>
             <span></span><span></span><span></span>
@@ -57,7 +83,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <nav className={`primary-nav ${menuOpen ? 'is-open' : ''}`} aria-label="主要導覽">
             {links.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
           </nav>
-          <button type="button" className="mode-toggle" onClick={() => setMode((value) => value === 'light' ? 'dark' : 'light')} aria-label={mode === 'light' ? '切換深色模式' : '切換淺色模式'} title={mode === 'light' ? '切換深色模式' : '切換淺色模式'}>{mode === 'light' ? '☾' : '☀'}</button>
           <label className="theme-picker">
             <span className="theme-swatch" style={{ backgroundColor: themes.find((item) => item.id === theme)?.swatch }} aria-hidden="true" />
             <span className="sr-only">選擇網站主題</span>
@@ -67,7 +92,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </label>
         </div>
       </header>
-      <div role="status" className="test-build-banner" style={{textAlign:"center",padding:"7px 12px",fontSize:11,letterSpacing:".12em",background:"var(--panel)",borderBottom:"1px solid var(--line)"}}>TEST BUILD · v1.12.0-test.8 · 功能驗證中，尚非正式版</div>
+
       <main className="wrap site-main">{children}</main>
       <Link href="/feedback" className="feedback-float" aria-label="提供回饋與建議"><span aria-hidden="true">✳</span><span>回饋與建議</span></Link>
       <footer className="site-footer wrap">

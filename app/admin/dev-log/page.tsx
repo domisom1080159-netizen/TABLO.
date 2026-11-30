@@ -1,14 +1,18 @@
 import {redirect,notFound} from 'next/navigation';
 import {supabaseServer} from '@/lib/supabase-server';
+import ErrorLogActions from './error-actions';
 export const dynamic='force-dynamic';
-type Log={id:string;version:string;title:string;category:string;content:string;created_at:string};
 export default async function AdminDevLog(){
- const db=await supabaseServer();
- const {data:{user}}=await db.auth.getUser();
- if(!user)redirect('/login');
- const {data:role}=await db.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
- if(role?.role!=='admin')notFound();
- const {data,error}=await db.from('admin_dev_logs').select('id,version,title,category,content,created_at').order('created_at',{ascending:false}).limit(100);
- const rows=(data||[]) as Log[];
- return <section><span className="tag">PRIVATE / ADMIN ONLY</span><h1 className="serif" style={{fontSize:40}}>開發更新日誌</h1><p className="muted">僅管理員可見。記錄資料庫變更、部署、測試、維運決策與內部工程進度；不會出現在會員的公開更新公告。</p>{error?<div className="panel">載入失敗：{error.message}</div>:rows.length?<div style={{display:'grid',gap:12,marginTop:20}}>{rows.map(log=><article className="panel" key={log.id}><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><span className="tag">{log.version}</span><span className="tag">{log.category}</span><span className="muted" style={{fontSize:12}}>{new Date(log.created_at).toLocaleString('zh-TW')}</span></div><h2 style={{marginBottom:8}}>{log.title}</h2><p style={{whiteSpace:'pre-wrap',lineHeight:1.85,margin:0}}>{log.content}</p></article>)}</div>:<div className="panel muted" style={{marginTop:20}}>目前尚無內部開發日誌。</div>}</section>;
+ const db=await supabaseServer();const {data:{user}}=await db.auth.getUser();if(!user)redirect('/login');
+ const {data:role}=await db.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(role?.role!=='admin')notFound();
+ const [logsResult,errorsResult,openResult]=await Promise.all([
+  db.from('admin_dev_logs').select('id,version,title,category,content,created_at').order('created_at',{ascending:false}).limit(100),
+  db.from('app_error_logs').select('id,route,message,stack,source,created_at,resolved_at').order('created_at',{ascending:false}).limit(100),
+  db.from('app_error_logs').select('id',{count:'exact',head:true}).is('resolved_at',null)
+ ]);
+ const checks:[string,boolean][]=[['Supabase 網址',!!process.env.NEXT_PUBLIC_SUPABASE_URL],['Supabase 公開金鑰',!!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY],['Resend 郵件服務',!!process.env.RESEND_API_KEY],['回饋收件地址',!!process.env.TABLO_FEEDBACK_TO_EMAIL],['寄件者地址',!!process.env.TABLO_FEEDBACK_FROM_EMAIL]];
+ return <section><span className="tag">PRIVATE / ADMIN ONLY</span><h1 className="serif" style={{fontSize:40}}>更新日誌</h1><p className="muted">管理員專用維運中心。測試版本、開發紀錄、網站設定檢查與錯誤回報集中在這裡，不會顯示於會員更新公告。</p>
+ <h2 className="serif" style={{fontSize:26,marginTop:28}}>網站設定與服務狀態</h2><div className="gridcards" style={{marginTop:12}}><article className="panel"><div className="muted" style={{fontSize:12}}>資料庫狀態</div><strong>{logsResult.error?'讀取失敗':'可正常讀取'}</strong></article><article className="panel"><div className="muted" style={{fontSize:12}}>待處理錯誤</div><strong style={{fontSize:30}}>{openResult.count??0}</strong></article>{checks.map(([label,ready])=><article className="panel" key={label}><div className="muted" style={{fontSize:12}}>{label}</div><strong>{ready?'已設定':'尚未設定 / 此環境未提供'}</strong></article>)}</div><p className="muted" style={{fontSize:12}}>只顯示環境設定是否存在，不會顯示金鑰或密碼。Google OAuth Provider 請至 Supabase Authentication / Providers 確認。</p>
+ <h2 className="serif" style={{fontSize:26,marginTop:32}}>網站錯誤回報</h2><p className="muted">已登入會員遇到前端未預期錯誤時，系統會嘗試記錄頁面、訊息與堆疊資訊；只有管理員能查看及標記處理。</p>{errorsResult.error?<div className="panel">錯誤紀錄讀取失敗：{errorsResult.error.message}。請確認資料庫 migration 已套用。</div>:(errorsResult.data||[]).length?<div style={{display:'grid',gap:12,marginTop:12}}>{(errorsResult.data||[]).map(item=><article className="panel" key={item.id}><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><span className="tag">{item.source}</span><span className="tag">{item.resolved_at?'已處理':'待處理'}</span><span className="muted" style={{fontSize:12}}>{new Date(item.created_at).toLocaleString('zh-TW')}</span></div><p style={{fontSize:12,marginBottom:4}}>頁面：{item.route}</p><strong>{item.message}</strong>{item.stack&&<details style={{marginTop:10}}><summary>查看錯誤堆疊</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',fontSize:11}}>{item.stack}</pre></details>}{!item.resolved_at&&<ErrorLogActions id={item.id}/>}</article>)}</div>:<div className="panel muted">目前沒有錯誤回報。</div>}
+ <h2 className="serif" style={{fontSize:26,marginTop:32}}>內部開發紀錄</h2><p className="muted">測試版本、資料庫變更、部署驗證、待辦事項與工程決策。</p>{logsResult.error?<div className="panel">日誌載入失敗：{logsResult.error.message}</div>:(logsResult.data||[]).length?<div style={{display:'grid',gap:12,marginTop:12}}>{(logsResult.data||[]).map(log=><article className="panel" key={log.id}><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><span className="tag">{log.version}</span><span className="tag">{log.category}</span><span className="muted" style={{fontSize:12}}>{new Date(log.created_at).toLocaleString('zh-TW')}</span></div><h3>{log.title}</h3><p style={{whiteSpace:'pre-wrap',lineHeight:1.85,margin:0}}>{log.content}</p></article>)}</div>:<div className="panel muted">目前尚無內部開發紀錄。</div>}</section>;
 }
