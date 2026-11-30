@@ -7,7 +7,7 @@ import { studioDemoProjects } from './demo-data';
 type Note = { pitch: string|null; octave: number|null; duration: string; beat: number|null; string: number|null; fret: number|null; confidence: number; uncertain: boolean };
 type Measure = { number: number; chord: string|null; lyric_line?: string|null; notes: Note[] };
 type Section = { name: string; kind?: string; repeat?: string|number|null; measures: Measure[] };
-type Analysis = { title: string; artist?: string; key?: string|null; timeSignature?: string|null; tempo?: number|null; capo?: number|null; tuning?: string|null; sourceType?: string; strummingPatterns?: string[]; chordDiagrams?: {chord:string;source_text?:string;confidence?:number}[]; sections: Section[]; lyrics?: string; observations?: string[]; uncertainties?: {page:number|null;location:string;reason:string}[] };
+type Analysis = { title: string; artist?: string; key?: string|null; timeSignature?: string|null; tempo?: number|null; capo?: number|null; tuning?: string|null; sourceType?: string; strummingPatterns?: string[]; chordDiagrams?: {chord:string;source_text?:string;confidence?:number}[]; reference_sources?: {title:string;url:string;domain:string}[]; reference_comparisons?: {source_title:string;source_url:string;differences?:{location:string;uploaded_score:string;reference_version:string;confidence:number}[];notes?:string}[]; tab_supplement?: {status:string;review_required:boolean}; sections: Section[]; lyrics?: string; observations?: string[]; uncertainties?: {page:number|null;location:string;reason:string}[] };
 type Project = { id:string; title:string; status:string; analysis:Analysis; output_formats:string[]; created_at?:string };
 const formats = [{id:'chords',label:'和弦譜'},{id:'tab',label:'吉他六線 TAB'},{id:'staff',label:'五線譜 MusicXML'},{id:'combined',label:'五線譜＋六線 TAB'}];
 
@@ -96,7 +96,7 @@ export default function ScoreStudio(){
       path=`${user.id}/${crypto.randomUUID()}.${ext}`;
       const uploaded=await db.storage.from('ai-sheet-sources').upload(path,file,{upsert:false,contentType:mime});
       if(uploaded.error)throw new Error('上傳失敗：'+uploaded.error.message);
-      setMessage('檔案已安全保存，AI 正在逐頁辨識音符、和弦與段落…');
+      setMessage('檔案已安全保存，AI 正在辨識和弦、歌詞與段落，並交叉比對公開參考版本…');
       const response=await fetch('/api/studio/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({storagePath:path,fileName:file.name,mimeType:mime,title:title.trim(),outputFormats:formatsSelected,rightsConfirmed:true})});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'辨識失敗。');
