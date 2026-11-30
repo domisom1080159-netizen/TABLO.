@@ -413,3 +413,129 @@ input, textarea, select { border-radius: 3px; }
   :root[data-theme="sunset"] .hero-panel::after { right: 12px; bottom: -48px; }
   :root[data-theme="vinyl"] .hero-panel::after { right: 12px; bottom: -24px; width: 118px; height: 118px; font-size: 42px; }
 }
+
+
+/* v1.12.0-test.18 — editorial album-style archive cards */
+.archive-card {
+  display: block;
+  min-width: 0;
+  padding: 11px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.archive-card:hover, .archive-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--green);
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.archive-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1.42 / 1;
+  min-height: 150px;
+  padding: 15px 16px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #263a30;
+  background:
+    radial-gradient(ellipse at 78% 18%, rgba(255,255,255,.78), transparent 34%),
+    linear-gradient(135deg, #e8e2d3 0%, #c9d3c1 100%);
+}
+.archive-cover::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 48%;
+  aspect-ratio: 1;
+  right: 9%;
+  top: 18%;
+  border: 1px solid rgba(38,58,48,.28);
+  border-radius: 50%;
+  box-shadow: 0 0 0 10px rgba(255,255,255,.10), 0 0 0 22px rgba(38,58,48,.06), 0 0 0 36px rgba(255,255,255,.10);
+}
+.archive-cover::after {
+  content: "♪";
+  position: absolute;
+  z-index: -1;
+  right: 13%;
+  bottom: -27%;
+  font-family: Georgia, serif;
+  font-size: clamp(110px, 14vw, 190px);
+  line-height: 1;
+  color: rgba(38,58,48,.12);
+  transform: rotate(-12deg);
+}
+.archive-cover-top, .archive-cover-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 9px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.archive-cover-top span:last-child { font-size: 17px; }
+.archive-cover-center { display: flex; align-items: center; gap: 10px; }
+.archive-cover-kicker { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; }
+.archive-cover-glyph {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(46px, 7vw, 76px);
+  line-height: .9;
+  font-weight: 700;
+  opacity: .72;
+}
+.archive-cover-bottom span:first-child {
+  max-width: 78%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  letter-spacing: .02em;
+}
+.archive-card-meta { padding: 14px 5px 4px; }
+.archive-card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.archive-card h3 { margin: 11px 0 3px; font-family: Georgia, "Noto Serif TC", serif; font-size: 19px; line-height: 1.35; }
+.archive-card-artist { font-size: 13px; }
+.archive-card-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 17px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+.archive-cover[data-genre="流行"] { background: radial-gradient(circle at 76% 26%, rgba(255,255,255,.82), transparent 30%), linear-gradient(135deg,#e9d8cb,#d5c8b9); }
+.archive-cover[data-genre="日韓"] { background: radial-gradient(circle at 74% 22%, rgba(255,255,255,.82), transparent 32%), linear-gradient(135deg,#f1dce4,#d7d5e8); color: #564457; }
+.archive-cover[data-genre="英文"] { background: radial-gradient(circle at 75% 22%, rgba(255,255,255,.75), transparent 30%), linear-gradient(135deg,#d5e0df,#b9c9c5); color: #29443f; }
+.archive-cover[data-genre="搖滾"] { background: radial-gradient(circle at 80% 25%, rgba(255,255,255,.28), transparent 34%), linear-gradient(135deg,#44464a,#25272a); color: #f2e9d8; }
+.archive-cover[data-genre="其他"] { background: radial-gradient(circle at 76% 22%, rgba(255,255,255,.75), transparent 30%), linear-gradient(135deg,#e1e2d5,#c6d0c3); }
+.archive-cover[data-genre="搖滾"]::before { border-color: rgba(242,233,216,.32); box-shadow: 0 0 0 10px rgba(255,255,255,.05), 0 0 0 22px rgba(242,233,216,.07); }
+.archive-cover[data-genre="搖滾"]::after { color: rgba(242,233,216,.10); }
+:root[data-theme="pixel"] .archive-card { border-radius: 3px; }
+:root[data-theme="pixel"] .archive-cover { image-rendering: pixelated; border: 3px solid var(--ink); }
+:root[data-theme="pixel"] .archive-cover::before { border-radius: 0; box-shadow: 8px 8px 0 rgba(0,0,0,.08), 16px 16px 0 rgba(0,0,0,.05); }
+:root[data-theme="sticker"] .archive-cover { border-radius: 12px; }
+:root[data-theme="sticker"] .archive-cover::after { content: "✿"; color: rgba(190,113,91,.20); transform: rotate(12deg); }
+:root[data-theme="sakura"] .archive-cover { color: #684653; background: radial-gradient(circle at 78% 18%, #fff9fa, transparent 34%), linear-gradient(135deg,#f6e3e8,#e6cbd6); }
+:root[data-theme="sunset"] .archive-cover { color: #654638; background: radial-gradient(circle at 78% 18%, #fff6eb, transparent 34%), linear-gradient(135deg,#f3dfc9,#e8b69c); }
+:root[data-theme="vinyl"] .archive-cover { color: #ead8b5; background: radial-gradient(circle at 75% 28%, rgba(212,173,114,.20), transparent 35%), linear-gradient(135deg,#38353a,#1e1e22); }
+@media (prefers-reduced-motion: reduce) {
+  .archive-card { transition: none; }
+  .archive-card:hover, .archive-card:focus-visible { transform: none; }
+}
+@media (max-width: 600px) {
+  .archive-card { padding: 9px; }
+  .archive-cover { min-height: 128px; padding: 12px; }
+  .archive-card-meta { padding: 11px 3px 3px; }
+  .archive-card h3 { font-size: 17px; }
+  .archive-card-action { margin-top: 13px; }
+}
