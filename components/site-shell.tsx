@@ -52,16 +52,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem('tablo-theme', theme);
   }, [theme]);
 
-  const links = [
-    ['探索', '/'],
-    ['聊天室', '/#lounge'],
-    ['AI 樂譜創作', '/studio'],
-    ['更新公告', '/updates'],
-    ['回饋與建議', '/feedback'],
-    ['上傳樂譜', '/upload'],
-    ['我的作品', '/my'],
-    [signedIn ? '會員資料中心' : '登入 / 註冊', signedIn ? '/my' : '/login'],
-  ];
+  const studioMode = process.env.NEXT_PUBLIC_TABLO_STUDIO_MODE === 'true';
+  const links = studioMode
+    ? [['工作室', '/studio'], ['我的作品', '/my'], ['更新公告', '/updates'], ['回饋與建議', '/feedback'], [signedIn ? '會員資料中心' : '登入 / 註冊', signedIn ? '/my' : '/login']]
+    : [['探索', '/'], ['聊天室', '/#lounge'], ['AI 樂譜創作', '/studio'], ['更新公告', '/updates'], ['回饋與建議', '/feedback'], ['上傳樂譜', '/upload'], ['我的作品', '/my'], [signedIn ? '會員資料中心' : '登入 / 註冊', signedIn ? '/my' : '/login']];
 
   return (
     <>
@@ -69,7 +63,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="site-header-inner">
           <Link href="/" className="brand" aria-label="TABLO. 首頁">
             <span className="brand-word">TABLO<span>.</span></span>
-            <span className="brand-caption">GUITAR SHEET ARCHIVE</span>
+            <span className="brand-caption">{studioMode ? 'AI MUSIC STUDIO' : 'GUITAR SHEET ARCHIVE'}</span>
           </Link>
           <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? '關閉導覽選單' : '開啟導覽選單'} onClick={() => setMenuOpen((open) => !open)}>
             <span></span><span></span><span></span>
