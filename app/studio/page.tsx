@@ -1,0 +1,162 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { supabaseBrowser } from '@/lib/supabase';
+
+type Note = { pitch: string|null; octave: number|null; duration: string; beat: number|null; string: number|null; fret: number|null; confidence: number; uncertain: boolean };
+type Measure = { number: number; chord: string|null; notes: Note[] };
+type Section = { name: string; measures: Measure[] };
+type Analysis = { title: string; artist?: string; key?: string|null; timeSignature?: string|null; tempo?: number|null; capo?: number|null; tuning?: string|null; sourceType?: string; sections: Section[]; lyrics?: string; observations?: string[]; uncertainties?: {page:number|null;location:string;reason:string}[] };
+type Project = { id:string; title:string; status:string; analysis:Analysis; output_formats:string[] };
+const formats = [{id:'chords',label:'和弦譜'},{id:'tab',label:'吉他六線 TAB'},{id:'staff',label:'五線譜 MusicXML'},{id:'combined',label:'五線譜＋六線 TAB'}];
+
+function download(name:string, content:string, type:string) {
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();
+  URL.revokeObjectURL(url);
+}
+function safeName(value:string){return (value||'tablo-score').replace(/[\\/:*?"<>|]/g,'_').slice(0,80);}
+function chordText(a:Analysis){
+  return [a.title,a.artist||'',`調性：${a.key||'未辨識'}　拍號：${a.timeSignature||'未辨識'}　速度：${a.tempo? a.tempo+' BPM':'未辨識'}　Capo：${a.capo??'未辨識'}`,'',
+    ...a.sections.flatMap(s=>[s.name,...s.measures.map(m=>`${String(m.number||'').padStart(2,'0')}  ${m.chord||'—'}`),''])].join('\\n');
+}
+function tabText(a:Analysis){
+  const lines=['e|','B|','G|','D|','A|','E|'];
+  const measures=a.sections.flatMap(s=>s.measures);
+  for(const m of measures){
+    const cells=Array.from({length:6},()=>Array(8).fill('--'));
+    for(const n of m.notes||[]){
+      if(n.string&&n.fret!==null){const row=6-n.string;const col=Math.max(0,Math.min(7,Math.round((n.beat||1)-1)));cells[row][col]=String(n.fret).padStart(2,'0');}
+    }
+    for(let r=0;r<6;r++)lines[r]+=cells[r].join('')+'|';
+  }
+  return [a.title,'TAB 方向：1 弦為高音 E、6 弦為低音 E','',...a.sections.map(s=>s.name),...lines].join('\\n');
+}
+const durationUnits:Record<string,number>={whole:16,half:8,quarter:4,eighth:2,sixteenth:1};
+function musicXml(a:Analysis, tabOnly=false){
+  const steps=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+  const pitch=(p:string|null)=>{const found=steps.indexOf(p||'C');const safe=found<0?0:found;const step=steps[safe].replace(/[#b]/g,'');const alter=steps[safe].includes('#')?'<alter>1</alter>':steps[safe].includes('b')?'<alter>-1</alter>':'';return {step,alter};};
+  const parts=tabOnly?['TAB']:['Standard','TAB'];
+  const makePart=(id:string,kind:string)=>'<part id="'+id+'">'+a.sections.flatMap((section)=>section.measures.map((m,i)=>{
+    const notes=(m.notes||[]).filter(n=>kind==='TAB'?(n.string!==null&&n.fret!==null):(n.pitch!==null&&n.octave!==null));
+    const contents=notes.map(n=>{
+      const d=durationUnits[n.duration]||4;
+      const technical=kind==='TAB'&&n.string!==null&&n.fret!==null?'<notations><technical><string>'+n.string+'</string><fret>'+n.fret+'</fret></technical></notations>':'';
+      if(kind==='TAB')return '<note><pitch><step>E</step><octave>4</octave></pitch><duration>'+d+'</duration><voice>1</voice><type>quarter</type>'+technical+'</note>';
+      const p=pitch(n.pitch);return '<note><pitch><step>'+p.step+'</step>'+p.alter+'<octave>'+n.octave+'</octave></pitch><duration>'+d+'</duration><voice>1</voice><type>quarter</type></note>';
+    }).join('');
+    return '<measure number="'+(m.number||i+1)+'">'+(i===0?'<attributes><divisions>4</divisions><time><beats>'+(a.timeSignature||'4/4').split('/')[0]+'</beats><beat-type>'+(a.timeSignature||'4/4').split('/')[1]+'</beat-type><clef><sign>'+(kind==='TAB'?'TAB':'G')+'</sign><line>'+(kind==='TAB'?'5':'2')+'</line></clef>'+(kind==='TAB'?'<staff-details><staff-type>tablature</staff-type><staff-lines>6</staff-lines></staff-details>':'')+'</attributes>':'')+contents+'</measure>';
+  })).join('')+'</part>';
+  const list=parts.map((p,i)=>'<score-part id="P'+(i+1)+'"><part-name>'+ (p==='TAB'?'Guitar TAB':'Guitar')+'</part-name></score-part>').join('');
+  return '<?xml version="1.0" encoding="UTF-8" standalone="no"?><!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd"><score-partwise version="4.0"><work><work-title>'+a.title.replace(/[<&>]/g,'')+'</work-title></work><part-list>'+list+'</part-list>'+parts.map((p,i)=>makePart('P'+(i+1),p)).join('')+'</score-partwise>';
+}
+
+export default function ScoreStudio(){
+  const [file,setFile]=useState<File|null>(null);
+  const [title,setTitle]=useState('');
+  const [formatsSelected,setFormatsSelected]=useState(['chords','tab','staff','combined']);
+  const [rights,setRights]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const [project,setProject]=useState<Project|null>(null);
+  const [active,setActive]=useState('chords');
+  const [tab,setTab]=useState<'preview'|'details'>('preview');
+  const [edited,setEdited]=useState(false);
+
+  const a=project?.analysis;
+  const allMeasures=useMemo(()=>a?.sections.reduce((sum,s)=>sum+s.measures.length,0)||0,[a]);
+  const allNotes=useMemo(()=>a?.sections.reduce((sum,s)=>sum+s.measures.reduce((x,m)=>x+m.notes.length,0),0)||0,[a]);
+  const uncertain=a?.uncertainties?.length||0;
+  const tabCount=a?.sections.reduce((sum,s)=>sum+s.measures.reduce((x,m)=>x+m.notes.filter(n=>n.string!==null&&n.fret!==null).length,0),0)||0;
+
+  async function analyze(){
+    if(!file)return setMessage('請先上傳參考樂譜。');
+    if(!rights)return setMessage('請先確認你有權使用這份參考樂譜進行辨識與個人創作。');
+    if(!title.trim())return setMessage('請填寫作品名稱。');
+    setBusy(true);setMessage('正在安全上傳參考樂譜…');setProject(null);
+    let path='';
+    try{
+      const db=supabaseBrowser();const {data:{user}}=await db.auth.getUser();
+      if(!user)throw new Error('請先登入。');
+      const ext=file.name.split('.').pop()?.toLowerCase()||'';
+      const mime=file.type;
+      if(!(['pdf','png','jpg','jpeg'].includes(ext))||!(['application/pdf','image/png','image/jpeg'].includes(mime)))throw new Error('目前僅支援 PDF、PNG、JPG。');
+      if(file.size<=0||file.size>15*1024*1024)throw new Error('檔案大小需介於 1 byte 至 15MB。');
+      path=`${user.id}/${crypto.randomUUID()}.${ext}`;
+      const uploaded=await db.storage.from('ai-sheet-sources').upload(path,file,{upsert:false,contentType:mime});
+      if(uploaded.error)throw new Error('上傳失敗：'+uploaded.error.message);
+      setMessage('檔案已安全保存，AI 正在逐頁辨識音符、和弦與段落…');
+      const response=await fetch('/api/studio/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({storagePath:path,fileName:file.name,mimeType:mime,title:title.trim(),outputFormats:formatsSelected})});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'辨識失敗。');
+      setProject(result.project);setActive(formatsSelected[0]||'chords');setTab('preview');setMessage('辨識完成。請先逐項校對不確定內容，再匯出樂譜。');
+      path='';
+    }catch(e){if(path){try{await supabaseBrowser().storage.from('ai-sheet-sources').remove([path]);}catch{}}setMessage(e instanceof Error?e.message:'發生未知錯誤。');}
+    finally{setBusy(false);}
+  }
+
+  function printPdf(){window.print();}
+  function exportCurrent(){
+    if(!a)return;
+    const name=safeName(a.title);
+    if(active==='chords')download(name+'-和弦譜.txt',chordText(a),'text/plain;charset=utf-8');
+    if(active==='tab')download(name+'-吉他TAB.txt',tabText(a),'text/plain;charset=utf-8');
+    if(active==='staff')download(name+'-五線譜.musicxml',musicXml(a,true),'application/vnd.recordare.musicxml+xml');
+    if(active==='combined')download(name+'-五線譜加TAB.musicxml',musicXml(a,false),'application/vnd.recordare.musicxml+xml');
+  }
+
+  return <div className="studio-shell" style={{maxWidth:900,margin:'0 auto'}}>
+    <span className="tag">TABLO. / AI SCORE STUDIO</span>
+    <h1 className="serif" style={{fontSize:'clamp(32px,5vw,46px)',marginBottom:8}}>AI 樂譜創作工作室</h1>
+    <p className="muted" style={{lineHeight:1.8}}>忠於原譜，將你有權使用的參考樂譜整理成 TABLO. 格式。AI 只辨識原譜可見內容；看不清楚的地方會標記待校對，不會擅自補寫。</p>
+
+    {!project&&<section className="panel" style={{display:'grid',gap:12,marginTop:22}}>
+      <h2 style={{margin:0}}>01 / 匯入參考樂譜</h2>
+      <label htmlFor="studio-title">作品名稱 *</label><input id="studio-title" value={title} onChange={e=>setTitle(e.target.value)} maxLength={150} placeholder="例如：愛錯"/>
+      <label htmlFor="studio-file">參考檔案（PDF / PNG / JPG，最多 15MB）*</label><input id="studio-file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" disabled={busy} onChange={e=>setFile(e.target.files?.[0]||null)}/>
+      {file&&<p className="muted" style={{fontSize:12,margin:0}}>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}
+      <div style={{border:'1px solid var(--line)',borderRadius:12,padding:14}}>
+        <strong>02 / 選擇輸出格式</strong>
+        <p className="muted" style={{fontSize:12,margin:'5px 0 10px'}}>可一次選擇全部格式。原譜缺少足夠音符資訊時，系統會明確標示無法完整產生的項目。</p>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:9}}>
+          {formats.map(f=><label key={f.id} style={{display:'flex',gap:8,alignItems:'center',fontSize:14}}><input type="checkbox" checked={formatsSelected.includes(f.id)} onChange={e=>setFormatsSelected(v=>e.target.checked?[...v,f.id]:v.filter(x=>x!==f.id))}/>{f.label}</label>)}
+        </div>
+      </div>
+      <label style={{display:'flex',gap:9,alignItems:'flex-start',fontSize:13,lineHeight:1.7}}><input type="checkbox" checked={rights} onChange={e=>setRights(e.target.checked)} style={{width:18,marginTop:3}}/><span>我確認自己有權將這份樂譜提供給 TABLO. 進行辨識與個人創作；我理解這不代表取得公開散布原譜或衍生作品的權利。</span></label>
+      <button className="btn" type="button" disabled={busy||!formatsSelected.length} onClick={analyze}>{busy?'AI 正在辨識…':'開始辨識與整理'}</button>
+      {busy&&<progress aria-label="AI 辨識進度" style={{width:'100%'}}/>}
+      <p role="status" aria-live="polite" className="muted" style={{fontSize:13,margin:0}}>{message}</p>
+    </section>}
+
+    {project&&a&&<div className="studio-result" style={{display:'grid',gap:16,marginTop:22}}>
+      <section className="panel" style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap',alignItems:'center'}}>
+        <div><span className="tag">辨識完成 · 待人工校對</span><h2 className="serif" style={{fontSize:27,margin:'8px 0 3px'}}>{a.title||project.title}</h2><p className="muted" style={{fontSize:12,margin:0}}>{a.artist||'歌手未辨識'} · {a.key||'調性未知'} · {a.timeSignature||'拍號未知'} · {allMeasures} 小節 · {allNotes} 個音符</p></div>
+        <button className="btn secondary" onClick={()=>{setProject(null);setFile(null);setMessage('');}}>建立另一份</button>
+      </section>
+      <section className="panel" style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
+        {formats.filter(f=>project.output_formats.includes(f.id)).map(f=><button key={f.id} type="button" className={active===f.id?'btn':'btn secondary'} onClick={()=>setActive(f.id)}>{f.label}</button>)}
+        <span style={{flex:1}}/>
+        <button className="btn secondary" onClick={exportCurrent}>下載此格式</button><button className="btn" onClick={printPdf}>列印 / 存成 PDF</button>
+      </section>
+      <section className="panel">
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}><h3 style={{margin:0}}>辨識結果與校對</h3><div style={{display:'flex',gap:7}}><button className="btn secondary" onClick={()=>setTab('preview')}>樂譜預覽</button><button className="btn secondary" onClick={()=>setTab('details')}>原始辨識資料</button></div></div>
+        {tab==='preview'&&<div className="score-print" style={{marginTop:16}}>
+          <h2 className="serif">{a.title}</h2><p>{a.artist||''}　{a.key||''}　{a.timeSignature||''}　{a.tempo? a.tempo+' BPM':''}</p>
+          {active==='chords'&&a.sections.map((s,i)=><div key={i} style={{marginTop:18}}><strong>{s.name}</strong><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(74px,1fr))',gap:7,marginTop:8}}>{s.measures.map((m,j)=><div key={j} style={{borderBottom:'1px solid var(--line)',padding:'8px 4px'}}><small className="muted">{m.number||j+1}</small><div style={{fontSize:18,fontWeight:700}}>{m.chord||'—'}</div></div>)}</div></div>)}
+          {active==='tab'&&<pre style={{whiteSpace:'pre-wrap',overflowX:'auto',fontFamily:'monospace',lineHeight:1.7}}>{tabText(a)}</pre>}
+          {(active==='staff'||active==='combined')&&<div><p className="muted">五線譜與 TAB 將以 MusicXML 匯出，可用 MuseScore 等支援 MusicXML 的軟體開啟。此處先顯示辨識音符清單，匯入後可檢查完整排版。</p>{a.sections.map((s,i)=><div key={i} style={{marginTop:12}}><strong>{s.name}</strong>{s.measures.map((m,j)=><p key={j} style={{fontFamily:'monospace',borderBottom:'1px solid var(--line)',paddingBottom:6}}>{m.number||j+1}｜{m.notes.map(n=>n.pitch? n.pitch+(n.octave??'')+' '+n.duration : n.string&&n.fret!==null? '弦'+n.string+'／'+n.fret+'格':'未辨識').join('　')||'此小節沒有可辨識音符'}</p>)}</div>)}</div>}
+        </div>}
+        {tab==='details'&&<pre style={{whiteSpace:'pre-wrap',overflowX:'auto',fontSize:12,marginTop:16}}>{JSON.stringify(a,null,2)}</pre>}
+      </section>
+      <section className="panel" style={{borderColor:uncertain?'#c99a45':undefined}}>
+        <h3 style={{marginTop:0}}>校對提醒</h3>
+        <div style={{display:'flex',gap:16,flexWrap:'wrap',fontSize:13}}><span>不確定項目：<strong>{uncertain}</strong></span><span>TAB 指法已辨識：<strong>{tabCount}</strong></span><span>AI 標記待校對：<strong>{project.status==='review_required'?'是':'否'}</strong></span></div>
+        {uncertain>0?<ul>{a.uncertainties?.map((u,i)=><li key={i}>第 {u.page??'?'} 頁／{u.location||'位置未明'}：{u.reason}</li>)}</ul>:<p className="muted">AI 沒有額外標記不確定區域；仍建議對照原譜逐小節確認。</p>}
+        {a.observations?.length>0&&<ul>{a.observations.map((o,i)=><li key={i}>{o}</li>)}</ul>}
+        <p className="muted" style={{fontSize:12}}>目前辨識結果會先儲存在你的私人創作工作區，不會自動公開到 TABLO. 曲庫。請完成校對後再匯出；若原譜只提供和弦，系統不會憑空補出旋律或指彈 TAB。</p>
+        <button className="btn secondary" onClick={()=>download(safeName(a.title)+'-辨識資料.json',JSON.stringify(a,null,2),'application/json')}>下載完整辨識資料</button>
+      </section>
+    </div>}
+  </div>;
+}
