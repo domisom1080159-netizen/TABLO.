@@ -25,6 +25,7 @@ This is a client-flow guard, not a replacement for Supabase Auth's server-side l
 4. Simulate an unavailable `/api/password-check` response; signup/reset should stop with a retry message.
 5. Inspect browser network requests: TABLO should receive only the five-character prefix, and the HIBP request should also contain only that prefix. No password or complete hash should appear in either request.
 6. Confirm Google OAuth and password sign-in are unchanged.
+7. Run the repository typecheck and production build before merging.
 
 ## Reference
 
