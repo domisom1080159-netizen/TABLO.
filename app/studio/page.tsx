@@ -19,7 +19,7 @@ function download(name:string, content:string, type:string) {
 function safeName(value:string){return (value||'tablo-score').replace(/[\\/:*?"<>|]/g,'_').slice(0,80);}
 function chordText(a:Analysis){
   return [a.title,a.artist||'',`調性：${a.key||'未辨識'}　拍號：${a.timeSignature||'未辨識'}　速度：${a.tempo? a.tempo+' BPM':'未辨識'}　Capo：${a.capo??'未辨識'}`,'',
-    ...a.sections.flatMap(s=>[s.name,...s.measures.map(m=>`${String(m.number||'').padStart(2,'0')}  ${m.chord||'—'}`),''])].join('\\n');
+    ...a.sections.flatMap(s=>[s.name,...s.measures.map(m=>`${String(m.number||'').padStart(2,'0')}  ${m.chord||'—'}`),''])].join('\n');
 }
 function tabText(a:Analysis){
   const lines=['e|','B|','G|','D|','A|','E|'];
@@ -31,7 +31,7 @@ function tabText(a:Analysis){
     }
     for(let r=0;r<6;r++)lines[r]+=cells[r].join('')+'|';
   }
-  return [a.title,'TAB 方向：1 弦為高音 E、6 弦為低音 E','',...a.sections.map(s=>s.name),...lines].join('\\n');
+  return [a.title,'TAB 方向：1 弦為高音 E、6 弦為低音 E','',...a.sections.map(s=>s.name),...lines].join('\n');
 }
 const durationUnits:Record<string,number>={whole:16,half:8,quarter:4,eighth:2,sixteenth:1};
 const durationTypes:Record<string,string>={whole:'whole',half:'half',quarter:'quarter',eighth:'eighth',sixteenth:'16th'};
