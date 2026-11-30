@@ -13,6 +13,6 @@ export default async function Updates(){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
  let data:any[]=[];
  if(url&&key){const {data:rows}=await createClient(url,key).from('announcements').select('id,version,title,category,content,published_at').eq('is_published',true).order('published_at',{ascending:false});data=rows||[];}
- if(!data.length)data=fallback;
+ data=[...fallback,...data];
  return <><span className="tag">TABLO. / NEWS</span><h1 className="serif" style={{fontSize:'clamp(34px, 6vw, 48px)'}}>更新公告</h1><p className="muted">只分享與使用體驗有關的新功能與改善。</p><div style={{display:"flex",alignItems:"center",gap:9,marginTop:14}}><span className="tag">目前測試版本</span><strong style={{fontSize:13,letterSpacing:".04em"}}>{currentVersion}</strong></div><div style={{display:'grid',gap:14,marginTop:24}}>{data.map(a=><article className="panel" key={a.id}><div style={{display:"flex",gap:7,flexWrap:"wrap",alignItems:"center"}}><span className="tag">{a.category}</span>{a.version&&<span className="tag">{a.version}</span>}</div><h2 style={{marginBottom:5}}>{a.title}</h2><div className="muted" style={{fontSize:12}}>{new Date(a.published_at).toLocaleDateString('zh-TW')}</div><div style={{whiteSpace:'pre-wrap',lineHeight:1.9,marginTop:14}}>{a.content}</div></article>)}</div></>;
 }
