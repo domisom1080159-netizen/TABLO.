@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase';
-import { studioDemoProject } from './demo-data';
+import { studioDemoProjects } from './demo-data';
 
 type Note = { pitch: string|null; octave: number|null; duration: string; beat: number|null; string: number|null; fret: number|null; confidence: number; uncertain: boolean };
 type Measure = { number: number; chord: string|null; lyric_line?: string|null; notes: Note[] };
@@ -138,7 +138,7 @@ export default function ScoreStudio(){
     {!project&&<section className="panel" style={{display:'grid',gap:12,marginTop:22}}>
       <div style={{display:'flex',gap:10,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'}}>
         <div><strong>先看看 TABLO. 的成品樣式</strong><p className="muted" style={{fontSize:12,margin:'4px 0 0'}}>載入你提供的《想去海邊》試作；此版本由可辨識資訊人工整理，未呼叫 AI，也不會寫入資料庫。</p></div>
-        <button className="btn secondary" type="button" onClick={()=>{setProject(studioDemoProject as Project);setTitle(studioDemoProject.title);setDraftJson(JSON.stringify(studioDemoProject.analysis,null,2));setActive('chords');setTab('preview');setMessage('已載入示範作品。模糊內容已標示待校對。');}}>載入示範作品</button>
+        <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>{studioDemoProjects.map((demo:any)=><button key={demo.id} className="btn secondary" type="button" onClick={()=>{setProject(demo as Project);setTitle(demo.title);setDraftJson(JSON.stringify(demo.analysis,null,2));setActive('chords');setTab('preview');setMessage('已載入示範作品。模糊內容已標示待校對。');}}>載入：{demo.title}</button>)}</div>
       </div>
     </section>}
     {!project&&<section className="panel" style={{display:'grid',gap:12,marginTop:22}}>
