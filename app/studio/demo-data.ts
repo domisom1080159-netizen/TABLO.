@@ -95,3 +95,62 @@ export const studioDemoProject = {
     unavailable_formats: ['六線 TAB：原圖未提供可辨識音符／指法資料', '五線譜：原圖未提供旋律音符資料']
   }
 } as any;
+
+const simpleLoveDemo = {
+  id: 'demo-jian-dan-ai', title: '簡單愛', status: 'review_required',
+  output_formats: ['chords','tab'], created_at: '2026-11-30T00:00:00.000Z',
+  analysis: {
+    title: '簡單愛', artist: '周杰倫', key: 'C', tempo: 97, timeSignature: null, capo: null,
+    sourceType: 'chords', chord_priority: 'primary', tab_role: 'supplementary',
+    strummingPatterns: [],
+    sections: [
+      { name: '前奏', kind: 'intro', measures: [
+        {number:1,chord:'C',lyric_line:null,notes:[]},{number:2,chord:'G',lyric_line:null,notes:[]},{number:3,chord:'Am',lyric_line:null,notes:[]},{number:4,chord:'F',lyric_line:null,notes:[]}
+      ]},
+      { name: '主歌', kind: 'verse', measures: [
+        {number:1,chord:'C',lyric_line:'說不上為什麼（歌詞依原圖校對）',notes:[]},{number:2,chord:'G',lyric_line:'我變得很主動',notes:[]},{number:3,chord:'Am',lyric_line:'若愛上一個人',notes:[]},{number:4,chord:'F',lyric_line:'什麼都會值得去做',notes:[]},
+        {number:5,chord:'C',lyric_line:'我想大聲宣布',notes:[]},{number:6,chord:'G',lyric_line:'對你依依不捨',notes:[]},{number:7,chord:'Am',lyric_line:'連隔壁鄰居都猜到我現在的感受',notes:[]},{number:8,chord:'F',lyric_line:null,notes:[]}
+      ]},
+      { name: '副歌', kind: 'chorus', measures: [
+        {number:1,chord:'C',lyric_line:'我想就這樣牽著妳的手不放開（原圖）',notes:[]},{number:2,chord:'G/B',lyric_line:null,notes:[]},{number:3,chord:'Am',lyric_line:null,notes:[]},{number:4,chord:'Em7',lyric_line:null,notes:[]},
+        {number:5,chord:'F',lyric_line:null,notes:[]},{number:6,chord:'Dm7',lyric_line:null,notes:[]},{number:7,chord:'Gsus4',lyric_line:null,notes:[]},{number:8,chord:'G',lyric_line:null,notes:[]}
+      ]}
+    ],
+    chordDiagrams: ['C','G','Am','F','Dm7','G/B','Bb','Gsus4','Em7'].map(chord=>({chord,source_text:'來源畫面右側和弦圖；指法需逐圖校對',confidence:0.75})),
+    uncertainties:[{page:1,location:'副歌後半',reason:'手機截圖縮放後細節不清楚，需對照原始網頁'},{page:1,location:'和弦圖',reason:'有些指法圖較小，尚未逐格辨識'}],
+    observations:['畫面標示原調 C、速度 97。','保留原圖可見的 C、G、Am、F 等和弦，以及 G/B、Em7、Dm7、Gsus4 等變化和弦。','此為截圖版面試作，不是 AI Gateway 實際辨識結果。','來源截圖有可見歌詞，示範只放少量定位文字；完整歌詞請以原始來源及授權內容為準。'],
+    reference_sources:[], tab_supplement:{status:'not_available',is_original_source:false,events:[],review_required:true},
+    unavailable_formats:['六線 TAB：來源截圖未提供可辨識 TAB 音符資料','五線譜：未提供旋律音符資料']
+  }
+} as any;
+
+const englishInlineDemo = {
+  id: 'demo-english-inline', title: '英文 Inline Chord 測試', status: 'review_required',
+  output_formats: ['chords','tab'], created_at: '2026-11-30T00:00:00.000Z',
+  analysis: {
+    title: '英文 Inline Chord 測試', artist: null, key: null, tempo: null, timeSignature: null, capo: null,
+    sourceType: 'chords', chord_priority: 'primary', tab_role: 'supplementary',
+    strummingPatterns: [],
+    sections: [
+      { name: 'Verse 1', kind: 'verse', measures: [
+        {number:1,chord:'C',lyric_line:'…Call us what we are toxic from the start',notes:[]},
+        {number:2,chord:'D',lyric_line:'Can’t pretend that I was in the dark when you met my friends',notes:[]},
+        {number:3,chord:'G',lyric_line:'Didn’t even try with them',notes:[]},
+        {number:4,chord:'Em',lyric_line:'I should’ve known it then',notes:[]}
+      ]},
+      { name: 'Chorus / repeated progression', kind: 'chorus', repeat: '依來源重複段落保留', measures: [
+        {number:1,chord:'C',lyric_line:'Back then when…',notes:[]},{number:2,chord:'D',lyric_line:'I was running out of your place',notes:[]},
+        {number:3,chord:'G',lyric_line:'I never wanna see your face',notes:[]},{number:4,chord:'Em',lyric_line:'We were toxic till the end',notes:[]}
+      ]}
+    ],
+    chordDiagrams:[], uncertainties:[
+      {page:1,location:'歌曲標題／作者',reason:'截圖未顯示標題，不推測歌名或作者'},
+      {page:1,location:'段落完整性',reason:'截圖很長，示範只擷取可見段落作排版測試，需完整來源才能逐行校對'}
+    ],
+    observations:['成功保留 [C]、[D]、[G]、[Em] 這類 inline chord 標記作為和弦欄位。','原圖沒有 TAB、速度、調性、Capo 或和弦圖，這些欄位保持未知。','此為使用者截圖的格式試作，不是 AI Gateway 實際辨識結果。'],
+    reference_sources:[], tab_supplement:{status:'not_available',is_original_source:false,events:[],review_required:true},
+    unavailable_formats:['六線 TAB：來源沒有 TAB 音符資料','五線譜：來源沒有旋律音符資料']
+  }
+} as any;
+
+export const studioDemoProjects = [studioDemoProject, simpleLoveDemo, englishInlineDemo];
