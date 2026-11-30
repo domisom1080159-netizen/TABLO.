@@ -99,7 +99,7 @@ export default function ScoreStudio(){
       const response=await fetch('/api/studio/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({storagePath:path,fileName:file.name,mimeType:mime,title:title.trim(),outputFormats:formatsSelected,rightsConfirmed:true})});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'辨識失敗。');
-      setProject(result.project);setDraftJson(JSON.stringify(result.project.analysis,null,2));setRecent(v=>[result.project,...v.filter(p=>p.id!==result.project.id)].slice(0,6));setActive(formatsSelected[0]||'chords');setTab('preview');setMessage('辨識完成。請先逐項校對不確定內容，再匯出樂譜。');
+      setProject(result.project);setDraftJson(JSON.stringify(result.project.analysis,null,2));setRecent(v=>[result.project,...v.filter(p=>p.id!==result.project.id)].slice(0,6));setActive(formatsSelected.includes('chords')?'chords':formatsSelected[0]||'chords');setTab('preview');setMessage('辨識完成。請先逐項校對不確定內容，再匯出樂譜。');
       path='';
     }catch(e){if(path){try{await supabaseBrowser().storage.from('ai-sheet-sources').remove([path]);}catch{}}setMessage(e instanceof Error?e.message:'發生未知錯誤。');}
     finally{setBusy(false);}
@@ -130,18 +130,18 @@ export default function ScoreStudio(){
   return <div className="studio-shell" style={{maxWidth:900,margin:'0 auto'}}>
     <span className="tag">TABLO. / AI SCORE STUDIO</span>
     <h1 className="serif" style={{fontSize:'clamp(32px,5vw,46px)',marginBottom:8}}>AI 樂譜創作工作室</h1>
-    <p className="muted" style={{lineHeight:1.8}}>忠於原譜，將你有權使用的參考樂譜整理成 TABLO. 格式。AI 只辨識原譜可見內容；看不清楚的地方會標記待校對，不會擅自補寫。</p>
+    <p className="muted" style={{lineHeight:1.8}}>以和弦譜為主、六線 TAB 為輔。除了辨識你上傳的主參考譜，也會搜尋公開可存取的其他吉他譜版本，交叉比對和弦、調性、Capo 與段落；不同版本不會被擅自合併，來源會列出供你校對。</p>
 
-    {!project&&recent.length>0&&<section className="panel" style={{marginTop:20}}><h2 style={{marginTop:0}}>最近的創作</h2><div style={{display:'grid',gap:8}}>{recent.map(p=><button key={p.id} className="btn secondary" style={{textAlign:'left'}} onClick={()=>{setProject(p);setTitle(p.title);setDraftJson(JSON.stringify(p.analysis,null,2));setActive(p.output_formats[0]||'chords');setTab('preview');}}>{p.title} <span className="muted">· {new Date(p.created_at||Date.now()).toLocaleDateString('zh-TW')}</span></button>)}</div></section>}
+    {!project&&recent.length>0&&<section className="panel" style={{marginTop:20}}><h2 style={{marginTop:0}}>最近的創作</h2><div style={{display:'grid',gap:8}}>{recent.map(p=><button key={p.id} className="btn secondary" style={{textAlign:'left'}} onClick={()=>{setProject(p);setTitle(p.title);setDraftJson(JSON.stringify(p.analysis,null,2));setActive(p.output_formats.includes('chords')?'chords':p.output_formats[0]||'chords');setTab('preview');}}>{p.title} <span className="muted">· {new Date(p.created_at||Date.now()).toLocaleDateString('zh-TW')}</span></button>)}</div></section>}
 
     {!project&&<section className="panel" style={{display:'grid',gap:12,marginTop:22}}>
       <h2 style={{margin:0}}>01 / 匯入參考樂譜</h2>
       <label htmlFor="studio-title">作品名稱 *</label><input id="studio-title" value={title} onChange={e=>setTitle(e.target.value)} maxLength={150} placeholder="例如：愛錯"/>
-      <label htmlFor="studio-file">參考檔案（PDF / PNG / JPG，最多 15MB）*</label><p className="muted" style={{fontSize:12,margin:0}}>檔案會先存放於你的私人工作區，再傳送至 Vercel AI Gateway 與模型服務辨識。請勿上傳未經授權或含有敏感個資的文件。</p><input id="studio-file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" disabled={busy} onChange={e=>setFile(e.target.files?.[0]||null)}/>
+      <label htmlFor="studio-file">參考檔案（PDF / PNG / JPG，最多 15MB）*</label><p className="muted" style={{fontSize:12,margin:0}}>檔案會先存放於你的私人工作區，再傳送至 AI 服務辨識；辨識時也會進行公開網路版本比對。網路譜只用於核對和弦與結構，不會整份複製他人的歌詞或 TAB。</p><input id="studio-file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" disabled={busy} onChange={e=>setFile(e.target.files?.[0]||null)}/>
       {file&&<p className="muted" style={{fontSize:12,margin:0}}>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}
       <div style={{border:'1px solid var(--line)',borderRadius:12,padding:14}}>
         <strong>02 / 選擇輸出格式</strong>
-        <p className="muted" style={{fontSize:12,margin:'5px 0 10px'}}>可一次選擇全部格式。原譜缺少足夠音符資訊時，系統會明確標示無法完整產生的項目。每位會員每日最多辨識 5 次。</p>
+        <p className="muted" style={{fontSize:12,margin:'5px 0 10px'}}>可一次選擇全部格式。原譜缺少足夠音符資訊時，系統會明確標示無法完整產生的項目。每位會員每日最多辨識 5 次；每次會使用網路搜尋，可能增加處理時間與 AI 費用。</p>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:9}}>
           {formats.map(f=><label key={f.id} style={{display:'flex',gap:8,alignItems:'center',fontSize:14}}><input type="checkbox" checked={formatsSelected.includes(f.id)} onChange={e=>setFormatsSelected(v=>e.target.checked?[...v,f.id]:v.filter(x=>x!==f.id))}/>{f.label}</label>)}
         </div>
@@ -170,6 +170,7 @@ export default function ScoreStudio(){
           {active==='tab'&&<pre style={{whiteSpace:'pre-wrap',overflowX:'auto',fontFamily:'monospace',lineHeight:1.7}}>{tabText(a)}</pre>}
           {(active==='staff'||active==='combined')&&<div><p className="muted">五線譜與 TAB 將以 MusicXML 匯出，可用 MuseScore 等支援 MusicXML 的軟體開啟。此處先顯示辨識音符清單，匯入後可檢查完整排版。</p>{a.sections.map((s,i)=><div key={i} style={{marginTop:12}}><strong>{s.name}</strong>{s.measures.map((m,j)=><p key={j} style={{fontFamily:'monospace',borderBottom:'1px solid var(--line)',paddingBottom:6}}>{m.number||j+1}｜{m.notes.map(n=>n.pitch? n.pitch+(n.octave??'')+' '+n.duration : n.string&&n.fret!==null? '弦'+n.string+'／'+n.fret+'格':'未辨識').join('　')||'此小節沒有可辨識音符'}</p>)}</div>)}</div>}
         </div>}
+        {Array.isArray(a.reference_sources)&&a.reference_sources.length>0&&<div style={{marginTop:18,padding:12,border:'1px solid var(--line)',borderRadius:10}}><strong>網路參考版本</strong><p className="muted" style={{fontSize:12}}>以下來源僅供和弦與結構交叉比對，並非本譜內容的授權證明。</p><ul>{a.reference_sources.map((source:any,i:number)=><li key={i}><a href={source.url} target="_blank" rel="noreferrer">{source.title||source.domain||source.url}</a></li>)}</ul></div>}
         {tab==='details'&&<div style={{marginTop:16,display:'grid',gap:9}}><p className="muted" style={{fontSize:12,margin:0}}>你可以直接修改下方 JSON 中的音符、和弦、拍點與指法；按下儲存後，預覽與匯出會使用校對後資料。</p><textarea value={draftJson} onChange={e=>setDraftJson(e.target.value)} rows={18} spellCheck={false} style={{width:'100%',fontFamily:'monospace',fontSize:12,lineHeight:1.5}}/><button className="btn" onClick={saveEdits}>套用校對並儲存</button><p className="muted" role="status" aria-live="polite">{editError}</p></div>}
       </section>
       <section className="panel" style={{borderColor:uncertain?'#c99a45':undefined}}>
