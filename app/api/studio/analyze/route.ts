@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase-server';
+import { TABLO_SCORE_PROMPT } from '@/lib/ai/tablo-score-prompt';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -7,28 +8,7 @@ export const maxDuration = 60;
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
 const MODEL = process.env.TABLO_AI_MODEL || 'openai/gpt-5.4';
 
-const transcriptionPrompt = `你是 TABLO. 的樂譜辨識引擎。請忠於上傳的原始樂譜，不要改編、補寫或猜測任何看不清楚的音符。
-任務：逐頁辨識可見的音樂資訊，整理為 JSON。只輸出 JSON，不要 Markdown。
-規則：
-1. 只記錄原譜實際可辨識的資訊；原譜沒有的音高、和弦、指法、節奏不可自行創作。
-2. 不確定的音符或和弦請填 uncertain=true、confidence 0 到 1，並加入 uncertainties，說明頁碼與原因。
-3. 若原譜只有和弦譜，notes 可為空陣列；不要從和弦推導不存在的旋律或 TAB。
-4. string 是吉他弦號（1=高音 E，6=低音 E），fret 是品格；只有原譜明確提供或可由 TAB 直接讀出時才填，否則為 null。
-5. pitch 使用 C、C#、D、Eb、E、F、F#、G、Ab、A、Bb、B；octave 為整數；duration 使用 whole、half、quarter、eighth、sixteenth 或 unknown；beat 從小節第一拍起算，可為小數。
-6. 和弦譜若只有和弦名稱，保留和弦名稱與原始段落。若原譜是標準五線譜，盡量辨識音符；若是六線 TAB，辨識弦號與品格。
-7. 未提供的欄位使用 null、空字串或空陣列，不得推測。
-JSON 結構：
-{
-"title": string, "artist": string, "key": string|null, "timeSignature": string|null,
-"tempo": number|null, "capo": number|null, "tuning": string|null,
-"sourceType": "chords"|"staff"|"tab"|"mixed"|"unknown",
-"sections": [{"name": string, "measures": [{"number": number, "chord": string|null,
-"notes": [{"pitch": string|null, "octave": number|null, "duration": string,
-"beat": number|null, "string": number|null, "fret": number|null,
-"confidence": number, "uncertain": boolean}]}]}],
-"lyrics": string, "observations": string[],
-"uncertainties": [{"page": number|null, "location": string, "reason": string}]
-}`;
+
 
 function extractOutputText(payload: any): string {
   if (typeof payload.output_text === 'string') return payload.output_text;
@@ -104,7 +84,7 @@ export async function POST(request: Request) {
           role: 'user',
           content: [
             filePart,
-            { type: 'input_text', text: transcriptionPrompt + '\\n\\n這份參考樂譜的使用者標題是：' + title + '。請完整辨識並只回傳 JSON。' },
+            { type: 'input_text', text: TABLO_SCORE_PROMPT + '\n\n這份參考樂譜的使用者標題是：' + title + '。請完整辨識並只回傳 JSON。' },
           ],
         }],
         text: { format: { type: 'json_object' } },
@@ -134,11 +114,28 @@ export async function POST(request: Request) {
     }
 
     analysis.title = String(analysis.title || title).slice(0, 150);
+    analysis.artist = analysis.artist == null ? null : String(analysis.artist).slice(0, 150);
+    analysis.strumming_patterns = Array.isArray(analysis.strumming_patterns) ? analysis.strumming_patterns.slice(0, 30) : [];
+    analysis.chord_diagrams = Array.isArray(analysis.chord_diagrams) ? analysis.chord_diagrams.slice(0, 80) : [];
+    analysis.special_instructions = Array.isArray(analysis.special_instructions) ? analysis.special_instructions.slice(0, 100) : [];
+    analysis.source_notes = Array.isArray(analysis.source_notes) ? analysis.source_notes.slice(0, 100) : [];
+    analysis.unavailable_formats = Array.isArray(analysis.unavailable_formats) ? analysis.unavailable_formats.slice(0, 20) : [];
+    analysis.quality_issues = Array.isArray(analysis.quality_issues) ? analysis.quality_issues.slice(0, 100) : [];
+    analysis.timeSignature = analysis.time_signature || analysis.timeSignature || null;
+    analysis.tempo = analysis.tempo_bpm ?? analysis.tempo ?? null;
     analysis.sections = analysis.sections.slice(0, 120).map((section: any) => ({
       name: String(section?.name || '未命名段落').slice(0, 80),
+      kind: String(section?.kind || 'other').slice(0, 30),
+      repeat: section?.repeat ?? null,
+      source_marker: section?.source_marker ?? null,
       measures: (Array.isArray(section?.measures) ? section.measures : []).slice(0, 300).map((measure: any) => ({
         number: Number.isFinite(Number(measure?.number)) ? Number(measure.number) : 0,
         chord: measure?.chord == null ? null : String(measure.chord).slice(0, 30),
+        chord_source_text: measure?.chord_source_text == null ? null : String(measure.chord_source_text).slice(0, 80),
+        lyric_line: measure?.lyric_line == null ? null : String(measure.lyric_line).slice(0, 1000),
+        lyric_alignment_uncertain: Boolean(measure?.lyric_alignment_uncertain),
+        beat_count: Number.isFinite(Number(measure?.beat_count)) ? Number(measure.beat_count) : null,
+        performance_marks: Array.isArray(measure?.performance_marks) ? measure.performance_marks.slice(0, 30) : [],
         notes: (Array.isArray(measure?.notes) ? measure.notes : []).slice(0, 80).map((note: any) => ({
           pitch: note?.pitch == null ? null : String(note.pitch).slice(0, 3),
           octave: Number.isInteger(note?.octave) ? note.octave : null,
@@ -148,6 +145,7 @@ export async function POST(request: Request) {
           fret: Number.isInteger(note?.fret) && note.fret >= 0 && note.fret <= 36 ? note.fret : null,
           confidence: Math.max(0, Math.min(1, Number(note?.confidence) || 0)),
           uncertain: Boolean(note?.uncertain),
+          rest: Boolean(note?.rest), tie: Boolean(note?.tie), dotted: Boolean(note?.dotted),
         })),
       })),
     }));
