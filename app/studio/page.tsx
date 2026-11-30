@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase';
 
 type Note = { pitch: string|null; octave: number|null; duration: string; beat: number|null; string: number|null; fret: number|null; confidence: number; uncertain: boolean };
-type Measure = { number: number; chord: string|null; notes: Note[] };
-type Section = { name: string; measures: Measure[] };
-type Analysis = { title: string; artist?: string; key?: string|null; timeSignature?: string|null; tempo?: number|null; capo?: number|null; tuning?: string|null; sourceType?: string; sections: Section[]; lyrics?: string; observations?: string[]; uncertainties?: {page:number|null;location:string;reason:string}[] };
+type Measure = { number: number; chord: string|null; lyric_line?: string|null; notes: Note[] };
+type Section = { name: string; kind?: string; repeat?: string|number|null; measures: Measure[] };
+type Analysis = { title: string; artist?: string; key?: string|null; timeSignature?: string|null; tempo?: number|null; capo?: number|null; tuning?: string|null; sourceType?: string; strummingPatterns?: string[]; chordDiagrams?: {chord:string;source_text?:string;confidence?:number}[]; sections: Section[]; lyrics?: string; observations?: string[]; uncertainties?: {page:number|null;location:string;reason:string}[] };
 type Project = { id:string; title:string; status:string; analysis:Analysis; output_formats:string[]; created_at?:string };
 const formats = [{id:'chords',label:'和弦譜'},{id:'tab',label:'吉他六線 TAB'},{id:'staff',label:'五線譜 MusicXML'},{id:'combined',label:'五線譜＋六線 TAB'}];
 
@@ -19,7 +19,7 @@ function download(name:string, content:string, type:string) {
 function safeName(value:string){return (value||'tablo-score').replace(/[\\/:*?"<>|]/g,'_').slice(0,80);}
 function chordText(a:Analysis){
   return [a.title,a.artist||'',`調性：${a.key||'未辨識'}　拍號：${a.timeSignature||'未辨識'}　速度：${a.tempo? a.tempo+' BPM':'未辨識'}　Capo：${a.capo??'未辨識'}`,'',
-    ...a.sections.flatMap(s=>[s.name,...s.measures.map(m=>`${String(m.number||'').padStart(2,'0')}  ${m.chord||'—'}`),''])].join('\n');
+    ...a.sections.flatMap(s=>[s.name,...s.measures.map(m=>`${String(m.number||'').padStart(2,'0')}  ${m.chord||'—'}${m.lyric_line?'  '+m.lyric_line:''}`),''])].join('\n');
 }
 function tabText(a:Analysis){
   const lines=['e|','B|','G|','D|','A|','E|'];
@@ -45,7 +45,7 @@ function musicXml(a:Analysis, mode:'staff'|'tab'|'combined'){
       const d=durationUnits[n.duration]||4;
       const technical=kind==='TAB'&&n.string!==null&&n.fret!==null?'<notations><technical><string>'+n.string+'</string><fret>'+n.fret+'</fret></technical></notations>':'';
       if(kind==='TAB')return '<note><unpitched><display-step>E</display-step><display-octave>4</display-octave></unpitched><duration>'+d+'</duration><voice>1</voice><type>'+(durationTypes[n.duration]||'quarter')+'</type>'+technical+'</note>';
-      const p=pitch(n.pitch);return '<note><pitch><step>'+p.step+'</step>'+p.alter+'<octave>'+n.octave+'</octave></pitch><duration>'+d+'</duration><voice>1</voice><type>quarter</type></note>';
+      const p=pitch(n.pitch);return '<note><pitch><step>'+p.step+'</step>'+p.alter+'<octave>'+n.octave+'</octave></pitch><duration>'+d+'</duration><voice>1</voice><type>'+(durationTypes[n.duration]||'quarter')+'</type>'+(n.dotted?'<dot/>':'')+(n.tie?'<tie type=\"start\"/>':'')+'</note>';
     }).join('');
     return '<measure number="'+(m.number||i+1)+'">'+(i===0?'<attributes><divisions>4</divisions><time><beats>'+(a.timeSignature||'4/4').split('/')[0]+'</beats><beat-type>'+(a.timeSignature||'4/4').split('/')[1]+'</beat-type><clef><sign>'+(kind==='TAB'?'TAB':'G')+'</sign><line>'+(kind==='TAB'?'5':'2')+'</line></clef>'+'</attributes>':'')+contents+'</measure>';
   })).join('')+'</part>';
@@ -165,8 +165,8 @@ export default function ScoreStudio(){
       <section className="panel">
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}><h3 style={{margin:0}}>辨識結果與校對</h3><div style={{display:'flex',gap:7}}><button className="btn secondary" onClick={()=>setTab('preview')}>樂譜預覽</button><button className="btn secondary" onClick={()=>setTab('details')}>原始辨識資料</button></div></div>
         {tab==='preview'&&<div className="score-print" style={{marginTop:16}}>
-          <h2 className="serif">{a.title}</h2><p>{a.artist||''}　{a.key||''}　{a.timeSignature||''}　{a.tempo? a.tempo+' BPM':''}</p>
-          {active==='chords'&&a.sections.map((s,i)=><div key={i} style={{marginTop:18}}><strong>{s.name}</strong><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(74px,1fr))',gap:7,marginTop:8}}>{s.measures.map((m,j)=><div key={j} style={{borderBottom:'1px solid var(--line)',padding:'8px 4px'}}><small className="muted">{m.number||j+1}</small><div style={{fontSize:18,fontWeight:700}}>{m.chord||'—'}</div></div>)}</div></div>)}
+          <h2 className="serif">{a.title}</h2><p>{a.artist||''}　{a.key||''}　{a.timeSignature||''}　{a.tempo? a.tempo+' BPM':''}　{a.capo!=null?'Capo '+a.capo:''}</p>{(a.strummingPatterns?.length||0)>0&&<p><strong>刷弦：</strong>{a.strummingPatterns?.join('　／　')}</p>}
+          {active==='chords'&&a.sections.map((s,i)=><div key={i} style={{marginTop:18}}><strong>{s.name}</strong><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(74px,1fr))',gap:7,marginTop:8}}>{s.measures.map((m,j)=><div key={j} style={{borderBottom:'1px solid var(--line)',padding:'8px 4px'}}><small className="muted">{m.number||j+1}</small><div style={{fontSize:18,fontWeight:700}}>{m.chord||'—'}</div>{m.lyric_line&&<p style={{fontSize:13,lineHeight:1.7,margin:'5px 0 0'}}>{m.lyric_line}</p>}</div>)}</div></div>)}
           {active==='tab'&&<pre style={{whiteSpace:'pre-wrap',overflowX:'auto',fontFamily:'monospace',lineHeight:1.7}}>{tabText(a)}</pre>}
           {(active==='staff'||active==='combined')&&<div><p className="muted">五線譜與 TAB 將以 MusicXML 匯出，可用 MuseScore 等支援 MusicXML 的軟體開啟。此處先顯示辨識音符清單，匯入後可檢查完整排版。</p>{a.sections.map((s,i)=><div key={i} style={{marginTop:12}}><strong>{s.name}</strong>{s.measures.map((m,j)=><p key={j} style={{fontFamily:'monospace',borderBottom:'1px solid var(--line)',paddingBottom:6}}>{m.number||j+1}｜{m.notes.map(n=>n.pitch? n.pitch+(n.octave??'')+' '+n.duration : n.string&&n.fret!==null? '弦'+n.string+'／'+n.fret+'格':'未辨識').join('　')||'此小節沒有可辨識音符'}</p>)}</div>)}</div>}
         </div>}
