@@ -53,6 +53,6 @@ export default function FavoritesList() {
         <div className="archive-card-action"><span>已加入你的收藏</span><span>查看樂譜 ↗</span></div>
       </div>
     </Link>
-    <div className="archive-card-favorite"><FavoriteToggleButton songId={song.id}/></div>
+    <div className="archive-card-favorite"><FavoriteToggleButton songId={song.id} onChange={(saved)=>{if(!saved)setSongs(current=>current.filter(item=>item.id!==song.id));}}/></div>
   </div>)}</div>;
 }
