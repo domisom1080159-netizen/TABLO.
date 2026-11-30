@@ -3,6 +3,7 @@
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase';
+import { isPasswordCompromised } from '@/lib/password-security';
 
 export default function ResetPassword() {
   const router = useRouter();
@@ -17,6 +18,12 @@ export default function ResetPassword() {
     setBusy(true);
     setMessage('');
     try {
+      setMessage('正在檢查密碼是否曾出現在已知資料外洩事件…');
+      const compromised = await isPasswordCompromised(password);
+      if (compromised) {
+        setMessage('這組密碼曾出現在已知資料外洩事件中，請改用從未在其他網站使用過的新密碼。');
+        return;
+      }
       const { error } = await supabaseBrowser().auth.updateUser({ password });
       if (error) throw error;
       setMessage('密碼已更新，正在前往會員中心…');
