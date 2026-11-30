@@ -57,6 +57,7 @@ export async function POST(request: Request) {
     const fileName = String(body.fileName || 'score');
     const mimeType = String(body.mimeType || '');
     const title = String(body.title || '').trim().slice(0, 150);
+    const rightsConfirmed = body.rightsConfirmed === true;
     const outputFormats = Array.isArray(body.outputFormats)
       ? body.outputFormats.filter((item: unknown) => ['chords','tab','staff','combined'].includes(String(item)))
       : ['chords','tab','staff','combined'];
@@ -68,6 +69,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: '目前僅支援 PDF、PNG、JPG。' }, { status: 400 });
     }
     if (!title) return NextResponse.json({ error: '請先填寫作品名稱。' }, { status: 400 });
+    if (!rightsConfirmed) return NextResponse.json({ error: '請先確認你有權提供這份樂譜進行辨識。' }, { status: 400 });
+
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count: dailyCount, error: quotaError } = await supabase.from('ai_sheet_projects')
+      .select('id', { count: 'exact', head: true }).eq('user_id', user.id).gte('created_at', since);
+    if (quotaError) return NextResponse.json({ error: '暫時無法確認今日辨識額度，請稍後再試。' }, { status: 503 });
+    if ((dailyCount || 0) >= 5) return NextResponse.json({ error: '每位會員每日最多進行 5 次 AI 樂譜辨識，請明天再試。' }, { status: 429 });
 
     const { data: signed, error: signedError } = await supabase.storage
       .from('ai-sheet-sources').createSignedUrl(storagePath, 90);
