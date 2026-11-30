@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase';
 
-export default function FavoriteToggleButton({ songId }: { songId: string }) {
+export default function FavoriteToggleButton({ songId, onChange }: { songId: string; onChange?: (saved: boolean) => void }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [ready, setReady] = useState(false);
@@ -48,7 +48,7 @@ export default function FavoriteToggleButton({ songId }: { songId: string }) {
       : await db.from('song_favorites').insert({ user_id: userId, song_id: songId });
     setBusy(false);
     if (result.error) setMessage('更新失敗，請稍後再試。');
-    else setSaved(!saved);
+    else { setSaved(!saved); onChange?.(!saved); }
   }
 
   return <div className="favorite-control">
