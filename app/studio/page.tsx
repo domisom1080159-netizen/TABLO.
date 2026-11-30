@@ -96,7 +96,7 @@ export default function ScoreStudio(){
       const uploaded=await db.storage.from('ai-sheet-sources').upload(path,file,{upsert:false,contentType:mime});
       if(uploaded.error)throw new Error('上傳失敗：'+uploaded.error.message);
       setMessage('檔案已安全保存，AI 正在逐頁辨識音符、和弦與段落…');
-      const response=await fetch('/api/studio/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({storagePath:path,fileName:file.name,mimeType:mime,title:title.trim(),outputFormats:formatsSelected})});
+      const response=await fetch('/api/studio/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({storagePath:path,fileName:file.name,mimeType:mime,title:title.trim(),outputFormats:formatsSelected,rightsConfirmed:true})});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'辨識失敗。');
       setProject(result.project);setDraftJson(JSON.stringify(result.project.analysis,null,2));setRecent(v=>[result.project,...v.filter(p=>p.id!==result.project.id)].slice(0,6));setActive(formatsSelected[0]||'chords');setTab('preview');setMessage('辨識完成。請先逐項校對不確定內容，再匯出樂譜。');
@@ -141,7 +141,7 @@ export default function ScoreStudio(){
       {file&&<p className="muted" style={{fontSize:12,margin:0}}>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}
       <div style={{border:'1px solid var(--line)',borderRadius:12,padding:14}}>
         <strong>02 / 選擇輸出格式</strong>
-        <p className="muted" style={{fontSize:12,margin:'5px 0 10px'}}>可一次選擇全部格式。原譜缺少足夠音符資訊時，系統會明確標示無法完整產生的項目。</p>
+        <p className="muted" style={{fontSize:12,margin:'5px 0 10px'}}>可一次選擇全部格式。原譜缺少足夠音符資訊時，系統會明確標示無法完整產生的項目。每位會員每日最多辨識 5 次。</p>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:9}}>
           {formats.map(f=><label key={f.id} style={{display:'flex',gap:8,alignItems:'center',fontSize:14}}><input type="checkbox" checked={formatsSelected.includes(f.id)} onChange={e=>setFormatsSelected(v=>e.target.checked?[...v,f.id]:v.filter(x=>x!==f.id))}/>{f.label}</label>)}
         </div>
