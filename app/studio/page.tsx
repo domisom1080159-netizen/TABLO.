@@ -20,7 +20,10 @@ function download(name:string, content:string, type:string) {
 function safeName(value:string){return (value||'tablo-score').replace(/[\\/:*?"<>|]/g,'_').slice(0,80);}
 function chordText(a:Analysis){
   return [a.title,a.artist||'',`調性：${a.key||'未辨識'}　拍號：${a.timeSignature||'未辨識'}　速度：${a.tempo? a.tempo+' BPM':'未辨識'}　Capo：${a.capo??'未辨識'}`,'',
-    ...a.sections.flatMap(s=>[s.name,...s.measures.map(m=>`${String(m.number||'').padStart(2,'0')}  ${m.chord||'—'}${m.lyric_line?'  '+m.lyric_line:''}`),''])].join('\n');
+    ...a.sections.flatMap(s=>[s.name,...s.measures.map(m=>{
+      const parts=m.lyric_segments?.length?m.lyric_segments:[{chord:m.chord,text:m.lyric_line||''}];
+      return [parts.map(x=>x.chord||'').join('     '),parts.map(x=>x.text||'').join('     ')].filter(Boolean).join('\n');
+    }),''])].join('\n');
 }
 function tabText(a:Analysis){
   const lines=['e|','B|','G|','D|','A|','E|'];
