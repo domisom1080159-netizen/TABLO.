@@ -55,6 +55,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const links = [
     ['探索', '/'],
     ['聊天室', '/#lounge'],
+    ['AI 樂譜創作', '/studio'],
     ['更新公告', '/updates'],
     ['回饋與建議', '/feedback'],
     ['上傳樂譜', '/upload'],
