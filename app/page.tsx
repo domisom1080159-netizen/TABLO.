@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
 import HomeChat from '../components/home-chat';
+import FavoriteToggleButton from '../components/favorite-toggle-button';
 
 export const revalidate = 0;
 const PAGE_SIZE = 24;
@@ -55,7 +56,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{q?:stri
         <div><label htmlFor="sort-filter">排序方式</label><select id="sort-filter" name="sort" defaultValue={params.sort}><option value="latest">最新收錄</option><option value="oldest">最早收錄</option><option value="title">歌名 A–Z</option></select></div>
         <div style={{gridColumn:'1 / -1',display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}}><button className="btn" type="submit" style={{flex:'1 1 180px',minWidth:0,minHeight:44,whiteSpace:'nowrap',padding:'11px 18px'}}>搜尋／篩選</button><Link className="btn secondary" href="/#archive" style={{flex:'0 0 auto',minWidth:88,minHeight:44,whiteSpace:'nowrap',padding:'11px 18px',textAlign:'center'}}>清除</Link></div>
       </form>
-      {songs.length?<><div className="gridcards">{songs.map(song=><Link className="panel archive-card" href={`/songs/${song.id}`} key={song.id} aria-label={`查看 ${song.title}，${song.artist||'未知歌手'} 的吉他譜`}>
+      {songs.length?<><div className="gridcards">{songs.map(song=><div className="archive-card-wrap" key={song.id}>
+        <Link className="panel archive-card" href={`/songs/${song.id}`} aria-label={`查看 ${song.title}，${song.artist||'未知歌手'} 的吉他譜`}>
           <div className="archive-cover" data-genre={song.genre||'其他'} aria-hidden="true">
             <div className="archive-cover-top"><span>TABLO. / ARCHIVE</span><span>♪</span></div>
             <div className="archive-cover-center"><span className="archive-cover-kicker">{song.genre||'OPEN ARCHIVE'}</span><span className="archive-cover-glyph">{(song.title||'♪').trim().slice(0,1)}</span></div>
@@ -67,7 +69,9 @@ export default async function Home({searchParams}:{searchParams:Promise<{q?:stri
             <div className="muted archive-card-artist">{song.artist||'未知歌手'}</div>
             <div className="archive-card-action"><span>吉他譜收藏</span><span>查看樂譜 ↗</span></div>
           </div>
-        </Link>)}</div>
+        </Link>
+        <div className="archive-card-favorite"><FavoriteToggleButton songId={song.id} /></div>
+      </div>)}</div>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,marginTop:18}}><span className="muted" style={{fontSize:12}}>第 {params.page} / {pages} 頁 · 每頁 {PAGE_SIZE} 份</span><div style={{display:'flex',gap:8}}>{params.page>1&&<Link className="btn secondary" href={pageHref(filters,params.page-1)}>上一頁</Link>}{params.page<pages&&<Link className="btn" href={pageHref(filters,params.page+1)}>下一頁</Link>}</div></div></>:<div className="panel muted">{params.q||params.genre||params.difficulty?'找不到符合條件的樂譜，試試調整搜尋或篩選條件。':'目前還沒有公開吉他譜。成為第一位分享者吧！'}</div>}
     </section>
     <HomeChat />
