@@ -176,7 +176,7 @@ export default function ScoreStudio(){
         <h3 style={{marginTop:0}}>校對提醒</h3>
         <div style={{display:'flex',gap:16,flexWrap:'wrap',fontSize:13}}><span>不確定項目：<strong>{uncertain}</strong></span><span>TAB 指法已辨識：<strong>{tabCount}</strong></span><span>AI 標記待校對：<strong>{project.status==='review_required'?'是':'否'}</strong></span></div>
         {uncertain>0?<ul>{a.uncertainties?.map((u,i)=><li key={i}>第 {u.page??'?'} 頁／{u.location||'位置未明'}：{u.reason}</li>)}</ul>:<p className="muted">AI 沒有額外標記不確定區域；仍建議對照原譜逐小節確認。</p>}
-        {a.observations?.length>0&&<ul>{a.observations.map((o,i)=><li key={i}>{o}</li>)}</ul>}
+        {(a.observations?.length ?? 0)>0&&<ul>{a.observations?.map((o,i)=><li key={i}>{o}</li>)}</ul>}
         <p className="muted" style={{fontSize:12}}>目前辨識結果會先儲存在你的私人創作工作區，不會自動公開到 TABLO. 曲庫。請完成校對後再匯出；若原譜只提供和弦，系統不會憑空補出旋律或指彈 TAB。</p>
         <button className="btn secondary" onClick={()=>download(safeName(a.title)+'-辨識資料.json',JSON.stringify(a,null,2),'application/json')}>下載完整辨識資料</button>
       </section>
