@@ -137,7 +137,7 @@ export default function ScoreStudio(){
     {!project&&<section className="panel" style={{display:'grid',gap:12,marginTop:22}}>
       <h2 style={{margin:0}}>01 / 匯入參考樂譜</h2>
       <label htmlFor="studio-title">作品名稱 *</label><input id="studio-title" value={title} onChange={e=>setTitle(e.target.value)} maxLength={150} placeholder="例如：愛錯"/>
-      <label htmlFor="studio-file">參考檔案（PDF / PNG / JPG，最多 15MB）*</label><input id="studio-file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" disabled={busy} onChange={e=>setFile(e.target.files?.[0]||null)}/>
+      <label htmlFor="studio-file">參考檔案（PDF / PNG / JPG，最多 15MB）*</label><p className="muted" style={{fontSize:12,margin:0}}>檔案會先存放於你的私人工作區，再傳送至 Vercel AI Gateway 與模型服務辨識。請勿上傳未經授權或含有敏感個資的文件。</p><input id="studio-file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" disabled={busy} onChange={e=>setFile(e.target.files?.[0]||null)}/>
       {file&&<p className="muted" style={{fontSize:12,margin:0}}>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</p>}
       <div style={{border:'1px solid var(--line)',borderRadius:12,padding:14}}>
         <strong>02 / 選擇輸出格式</strong>
