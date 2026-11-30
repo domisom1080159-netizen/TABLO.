@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase';
+import { studioDemoProject } from './demo-data';
 
 type Note = { pitch: string|null; octave: number|null; duration: string; beat: number|null; string: number|null; fret: number|null; confidence: number; uncertain: boolean };
 type Measure = { number: number; chord: string|null; lyric_line?: string|null; notes: Note[] };
@@ -134,6 +135,12 @@ export default function ScoreStudio(){
 
     {!project&&recent.length>0&&<section className="panel" style={{marginTop:20}}><h2 style={{marginTop:0}}>最近的創作</h2><div style={{display:'grid',gap:8}}>{recent.map(p=><button key={p.id} className="btn secondary" style={{textAlign:'left'}} onClick={()=>{setProject(p);setTitle(p.title);setDraftJson(JSON.stringify(p.analysis,null,2));setActive(p.output_formats.includes('chords')?'chords':p.output_formats[0]||'chords');setTab('preview');}}>{p.title} <span className="muted">· {new Date(p.created_at||Date.now()).toLocaleDateString('zh-TW')}</span></button>)}</div></section>}
 
+    {!project&&<section className="panel" style={{display:'grid',gap:12,marginTop:22}}>
+      <div style={{display:'flex',gap:10,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'}}>
+        <div><strong>先看看 TABLO. 的成品樣式</strong><p className="muted" style={{fontSize:12,margin:'4px 0 0'}}>載入你提供的《想去海邊》試作；此版本由可辨識資訊人工整理，未呼叫 AI，也不會寫入資料庫。</p></div>
+        <button className="btn secondary" type="button" onClick={()=>{setProject(studioDemoProject as Project);setTitle(studioDemoProject.title);setDraftJson(JSON.stringify(studioDemoProject.analysis,null,2));setActive('chords');setTab('preview');setMessage('已載入示範作品。模糊內容已標示待校對。');}}>載入示範作品</button>
+      </div>
+    </section>}
     {!project&&<section className="panel" style={{display:'grid',gap:12,marginTop:22}}>
       <h2 style={{margin:0}}>01 / 匯入參考樂譜</h2>
       <label htmlFor="studio-title">作品名稱 *</label><input id="studio-title" value={title} onChange={e=>setTitle(e.target.value)} maxLength={150} placeholder="例如：愛錯"/>
