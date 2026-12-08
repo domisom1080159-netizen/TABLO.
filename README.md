@@ -2,7 +2,7 @@
 
 A guitar-sheet sharing archive built with Next.js 15, Supabase and Vercel.
 
-Current development build: `v1.12.0-test.4` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) and [Google OAuth setup](./docs/GOOGLE-OAUTH-SETUP.md) and [account deletion procedure](./docs/ACCOUNT-DELETION-PROCESS.md) and [production owner checklist](./docs/PRODUCTION-OWNER-CHECKLIST.md) for launch operations.
+Current development build: `v1.12.0-test.19` (not a production release). See [Launch Readiness](./LAUNCH-READINESS.md) and [Google OAuth setup](./docs/GOOGLE-OAUTH-SETUP.md) and [account deletion procedure](./docs/ACCOUNT-DELETION-PROCESS.md) and [production owner checklist](./docs/PRODUCTION-OWNER-CHECKLIST.md) for launch operations.
 
 ## Local development
 1. Install Node.js 20 or later.
