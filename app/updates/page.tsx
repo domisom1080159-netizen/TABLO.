@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 export const revalidate = 0;
-const currentVersion = 'v1.12.0-test.15';
+const currentVersion = 'v1.12.0-test.19';
 const fallback = [
+{id:'password-breach-screening',version:currentVersion,title:'註冊與重設密碼新增外洩密碼檢查',category:'安全改善',published_at:'2026-12-08',content:'使用 Email 註冊或重設密碼時，系統會額外檢查密碼是否出現在已知資料外洩清單中，提醒你避開已知高風險密碼。這是表單端的額外檢查，並非 Supabase Auth 的完整伺服器端強制防護。'},
 {id:'external-form-fix',version:'v1.12.0-test.15',title:'修正外部樂譜索引投稿流程',category:'修正',published_at:'2026-11-30',content:'修正建立外部來源索引時，表單未選擇檔案格式而被錯誤阻擋的問題。'},
 {id:'external-sheets',version:'v1.12.0-test.15',title:'新增外部來源樂譜索引',category:'新功能',published_at:'2026-11-30',content:'現在可以建立外部樂譜索引，展示歌曲資訊與原始來源連結。只有取得展示授權的 PDF／圖片，才會在 TABLO. 頁面內提供預覽。'},
 {id:'pdf',version:currentVersion,title:'樂譜下載支援 PDF 優先',category:'改善',published_at:'2026-11-29',content:'樂譜頁面會清楚標示 PDF 檔案，方便閱讀、列印與分享。PNG／JPG 圖片維持原始格式下載，文字譜也可保留為 TXT 檔。'},
