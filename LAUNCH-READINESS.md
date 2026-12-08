@@ -1,4 +1,4 @@
-# TABLO. Launch Readiness — v1.12.0-test.3
+# TABLO. Launch Readiness — v1.12.0-test.19
 
 本文件是正式上架前的功能清單與驗收標準。歷史 v1.0.0–v1.11.0 保留不變；所有尚未正式發布的開發內容使用 `v1.12.0-test.N`。
 
@@ -37,7 +37,6 @@
 - [x] 帳號刪除人工作業程序與資料庫 FK 清理規則文件化
 - [ ] 錯誤監控、事故處理與復原演練
 - [x] 管理員對作品、檢舉、公告、網站設定、會員資料與資料權利申請的稽核紀錄
-
 - [x] 會員中心頭像上傳（PNG/JPG/WEBP，2MB 限制，獨立 Storage 權限）
 
 ## 上架建議 — P1
@@ -62,20 +61,25 @@
 ## 驗收原則
 每項功能必須同時具備 UI、資料庫權限、錯誤處理及可重現測試。未經實際測試的功能不得標示為「已完成」。正式上架前需先通過 P0；P1 可按風險分階段，但法律、帳號安全、資料保護與核心投稿不可延後。
 
-
 ## v1.12.0-test.2 驗證紀錄
 - [x] 對 Vercel Preview 實際 HTTP smoke test：首頁、更新公告、登入、條款、隱私頁皆 200。
 - [x] 未登入的會員中心、管理後台、投稿、檢舉路由皆 307 導向登入，並保留 next 目的地。
 - [x] Google Provider 實際 API 探測確認仍未啟用（400 provider is not enabled）；需站長設定。
 - [x] 忘記密碼與重設密碼流程補上例外處理；CI 新增重設頁 smoke test。
 - [ ] 站長帳號真實密碼登入、寄信驗證、密碼重設與工作階段持續性瀏覽器驗收。
-
 - [x] v1.12.0-test.2 GitHub Actions run #560：npm audit、TypeScript、production build、公開／受保護路由 smoke tests 全數通過。
 - [x] v1.12.0-test.2 Vercel Preview 已 READY（commit `410bf01`），穩定測試網址：https://tablo-git-fix-nextjs-app-router-structure-iyoyo1126-1748.vercel.app
 - [ ] 仍需站長實際登入、重設密碼郵件及 Google OAuth 端到端驗收。
-
 
 ## v1.12.0-test.3 OAuth callback repair
 - [x] Middleware detects Supabase PKCE `code` returned to the configured Site URL root and internally routes it through `/auth/callback` for server-side code exchange.
 - [ ] Owner must allow-list the stable Vercel preview callback URL in Supabase Auth → URL Configuration; if not allow-listed, Supabase may continue to fall back to its Site URL.
 - [ ] Complete one real Google account selection and verify redirect to `/my`, session persistence after refresh, and sign-out.
+
+## v1.12.0-test.19 password screening and verification
+- [x] Email signup and password-reset forms run a privacy-preserving Pwned Passwords range lookup before submitting the password to Supabase Auth.
+- [x] GitHub Actions run #664 passed dependency audit, TypeScript, Next.js production build, and production smoke tests.
+- [x] Vercel Preview build for commit `3a6e5de` completed with state READY.
+- [ ] This is a client-side flow guard only; direct calls to Supabase Auth can bypass it. Complete server-side leaked-password enforcement remains unresolved on the current configuration.
+- [ ] Real owner sign-in, password reset email delivery, Google OAuth and member upload/download flows still require browser-level acceptance.
+- [ ] The preview URL is a test deployment, not the production release.
